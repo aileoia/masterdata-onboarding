@@ -1,16 +1,33 @@
 """The web application, put together from its settings and dependencies."""
 
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, Request, Response
+from fastapi import Depends, FastAPI, Request, Response, status
 from fastapi.exceptions import RequestValidationError
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
-from onboarding.csrf import require_csrf_token
-from onboarding.pages import Pages
+from onboarding.clock import Clock
+from onboarding.csrf import SAFE_METHODS, require_csrf_token
+from onboarding.database import database_url, open_engine, session_factory
+from onboarding.identity import (
+    LOGIN_PATH,
+    SESSION_LENGTH,
+    IdentityProvider,
+    LoginFailed,
+    LoginRefused,
+    LoginRequired,
+    StaffGate,
+)
+from onboarding.i18n import message_id
+from onboarding.pages import LoginNotice, Pages
 from onboarding.routes import health
+from onboarding.routes.admin import admin_router
 from onboarding.security_headers import (
     BodyLimitMiddleware,
     SecurityHeadersMiddleware,
@@ -19,10 +36,11 @@ from onboarding.security_headers import (
 from onboarding.settings import Settings
 
 STATIC_DIRECTORY: Path = Path(__file__).resolve().parent / "static"
-SESSION_SECONDS: int = 8 * 60 * 60
+
+logger: logging.Logger = logging.getLogger(__name__)
 
 
-def add_error_pages(application: FastAPI, pages: Pages) -> None:
+def add_error_pages(application: FastAPI, pages: Pages, logout_url: str) -> None:
     def refused(request: Request, error: Exception) -> Response:
         status_code = error.status_code if isinstance(error, HTTPException) else 500
         response = pages.render_error(request, status_code)
@@ -34,6 +52,36 @@ def add_error_pages(application: FastAPI, pages: Pages) -> None:
         # FastAPI's own answer would repeat the submitted values.
         return pages.render_error(request, 400)
 
+    def login_required(request: Request, _error: Exception) -> Response:
+        if request.method in SAFE_METHODS:
+            return RedirectResponse(LOGIN_PATH, status.HTTP_303_SEE_OTHER)
+        notice = LoginNotice(
+            message_id("login.required.heading"),
+            message_id("login.required.text"),
+            message_id("login.again"),
+            LOGIN_PATH,
+        )
+        return pages.render(request, notice, status.HTTP_401_UNAUTHORIZED)
+
+    def login_failed(request: Request, error: Exception) -> Response:
+        logger.warning("event=login_failed error=%s", error)
+        notice = LoginNotice(
+            message_id("login.failed.heading"),
+            message_id("login.failed.text"),
+            message_id("login.again"),
+            LOGIN_PATH,
+        )
+        return pages.render(request, notice, status.HTTP_401_UNAUTHORIZED)
+
+    def login_refused(request: Request, _error: Exception) -> Response:
+        notice = LoginNotice(
+            message_id("login.refused.heading"),
+            message_id("login.refused.text"),
+            message_id("login.other_account"),
+            logout_url,
+        )
+        return pages.render(request, notice, status.HTTP_403_FORBIDDEN)
+
     def failed(request: Request, _error: Exception) -> Response:
         # Starlette sends this one from outside every middleware.
         response = pages.render_error(request, 500)
@@ -42,20 +90,45 @@ def add_error_pages(application: FastAPI, pages: Pages) -> None:
 
     application.add_exception_handler(HTTPException, refused)
     application.add_exception_handler(RequestValidationError, invalid)
+    application.add_exception_handler(LoginRequired, login_required)
+    application.add_exception_handler(LoginFailed, login_failed)
+    application.add_exception_handler(LoginRefused, login_refused)
     application.add_exception_handler(Exception, failed)
 
 
-def create_app(settings: Settings) -> FastAPI:
+def create_app(
+    settings: Settings, identity_provider: IdentityProvider, clock: Clock
+) -> FastAPI:
+    engine = open_engine(database_url(settings.database_path))
+
+    @asynccontextmanager
+    async def lifespan(_application: FastAPI) -> AsyncIterator[None]:
+        yield
+        engine.dispose()
+
+    gate = StaffGate(settings.allowed_groups, clock)
     application = FastAPI(
         title="masterdata-onboarding",
         openapi_url=None,
         docs_url=None,
         redoc_url=None,
-        dependencies=[Depends(require_csrf_token)],
+        lifespan=lifespan,
+        # In this order: without a login the answer is 401, not "wrong token".
+        dependencies=[Depends(gate), Depends(require_csrf_token)],
     )
     pages = Pages(settings.secure_cookies)
-    add_error_pages(application, pages)
+    add_error_pages(application, pages, identity_provider.logout_url())
     application.include_router(health.router)
+    application.include_router(
+        admin_router(
+            settings,
+            pages,
+            session_factory(engine),
+            identity_provider,
+            gate,
+            clock,
+        )
+    )
     application.mount("/static", StaticFiles(directory=STATIC_DIRECTORY), "static")
 
     # The middleware added last sees a request first.
@@ -63,7 +136,7 @@ def create_app(settings: Settings) -> FastAPI:
         SessionMiddleware,
         secret_key=settings.session_secret,
         session_cookie="onboarding_session",
-        max_age=SESSION_SECONDS,
+        max_age=int(SESSION_LENGTH.total_seconds()),
         same_site="lax",
         https_only=settings.secure_cookies,
     )

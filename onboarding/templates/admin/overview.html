@@ -1,0 +1,51 @@
+{% extends "admin/layout.html" %}
+{% block title %}{{ _("staff.overview") }}{% endblock %}
+{% block content %}
+<h1>{{ _("staff.overview") }}</h1>
+<p>{{ _("overview.logged_in_as") }} {{ page.staff_name }}</p>
+
+<h2>{{ _("overview.open_invites") }}</h2>
+<p><a class="button" href="/admin/invites/new">{{ _("invite.new") }}</a></p>
+{% if page.open_invites %}
+<ul class="records">
+  {% for invite in page.open_invites %}
+  <li>
+    <div>
+      <strong>{{ invite.label or _("invite.without_label") }}</strong><br>
+      {{ _("invite.valid_until") }} {{ invite.expires_at | moment }}<br>
+      <span class="hint">{{ _("invite.created_by") }} {{ invite.created_by }}, {{ invite.created_at | moment }}</span>
+    </div>
+    <form method="post" action="/admin/invites/{{ invite.id }}/revoke">
+      {{ csrf_field(csrf_token) }}
+      <button class="quiet" aria-label="{{ _('invite.revoke') }}: {{ invite.label or _('invite.without_label') }}">{{ _("invite.revoke") }}</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>{{ _("overview.no_open_invites") }}</p>
+{% endif %}
+
+<h2>{{ _("overview.closed_invites") }}</h2>
+{% if page.closed_invites %}
+<ul class="records">
+  {% for invite in page.closed_invites %}
+  <li>
+    <div>
+      <strong>{{ invite.label or _("invite.without_label") }}</strong><br>
+      {% if invite.state == "used" %}
+      {{ _("invite.used_on") }} {{ invite.used_at | moment }}<br>
+      {% elif invite.state == "revoked" %}
+      {{ _("invite.revoked_by") }} {{ invite.revoked_by }}, {{ invite.revoked_at | moment }}<br>
+      {% else %}
+      {{ _("invite.expired_on") }} {{ invite.expires_at | moment }}<br>
+      {% endif %}
+      <span class="hint">{{ _("invite.created_by") }} {{ invite.created_by }}, {{ invite.created_at | moment }}</span>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>{{ _("overview.no_closed_invites") }}</p>
+{% endif %}
+{% endblock %}

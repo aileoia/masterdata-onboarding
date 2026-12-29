@@ -10,8 +10,8 @@ The rules it follows are the OpenSpec capability `member-onboarding` in the
 association's admin repository. This repository holds no secret and no real
 data, in no commit.
 
-So far it is a skeleton: health check, sessions, protected forms, two
-languages and the database. The features follow.
+So far staff can log in and create, list and revoke invites. The form behind
+the link and the review of applications follow.
 
 ## Configuration
 
@@ -22,6 +22,11 @@ that holds the value.
 | --- | --- |
 | `PUBLIC_URL` | required; the service's own address, for example `https://join.example.com` |
 | `SESSION_SECRET_FILE` | the secret that signs the session cookie; default `/run/secrets/session_secret` |
+| `OIDC_ISSUER_URL` | required; Authentik's address of the application, for example `https://auth.example.com/application/o/masterdata-onboarding/` |
+| `OIDC_CLIENT_ID` | default `masterdata-onboarding` |
+| `OIDC_CLIENT_SECRET_FILE` | default `/run/secrets/oidc_client_secret` |
+| `ALLOWED_GROUPS` | the groups that may open the staff pages, comma-separated; default `vorstand,ag-technik` |
+| `INVITE_DEFAULT_DAYS` | how long an invite is valid unless staff choose otherwise, 1 to 60; default `14` |
 | `DATABASE_PATH` | the SQLite database; default `/data/onboarding.sqlite3` |
 | `LOG_LEVEL` | default `INFO` |
 
@@ -41,7 +46,10 @@ masterdata-onboarding health   # whether the running service answers
 uv sync
 uv run pybabel compile --directory onboarding/locale --domain messages
 openssl rand -hex 32 > /tmp/onboarding-session-secret
+openssl rand -hex 32 > /tmp/onboarding-oidc-client-secret
 PUBLIC_URL=http://localhost:8000 \
+  OIDC_ISSUER_URL=https://auth.example.com/application/o/masterdata-onboarding/ \
+  OIDC_CLIENT_SECRET_FILE=/tmp/onboarding-oidc-client-secret \
   DATABASE_PATH=/tmp/onboarding.sqlite3 \
   SESSION_SECRET_FILE=/tmp/onboarding-session-secret \
   uv run ./masterdata-onboarding serve

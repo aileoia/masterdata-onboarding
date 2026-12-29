@@ -1,10 +1,13 @@
 """Rendering a page: a typed page object, its template, the visitor's language."""
 
 from dataclasses import dataclass
+from datetime import datetime
 from functools import partial
 from http import HTTPStatus
 from typing import ClassVar
+from zoneinfo import ZoneInfo
 
+from babel.dates import format_date
 from fastapi import Request
 from fastapi.responses import HTMLResponse
 from jinja2 import Environment, PackageLoader, StrictUndefined
@@ -17,6 +20,8 @@ from onboarding.i18n import (
     remember_language,
     request_language,
 )
+
+LOCAL_TIME: ZoneInfo = ZoneInfo("Europe/Berlin")
 
 
 @dataclass(frozen=True)
@@ -31,6 +36,15 @@ class ErrorPage(Page):
     template: ClassVar[str] = "error.html"
     heading: str
     explanation: str
+
+
+@dataclass(frozen=True)
+class LoginNotice(Page):
+    template: ClassVar[str] = "login_notice.html"
+    heading: str
+    explanation: str
+    link_text: str
+    link: str
 
 
 ERROR_PAGES: dict[HTTPStatus, ErrorPage] = {
@@ -49,6 +63,17 @@ ERROR_PAGES: dict[HTTPStatus, ErrorPage] = {
 }
 
 
+def local_moment(moment: datetime, language: Language) -> str:
+    local = moment.astimezone(LOCAL_TIME)
+    day = format_date(local, format="medium", locale=language.value)
+    return f"{day}, {local:%H:%M}"
+
+
+def text_in(language: Language, identifier: str) -> str:
+    """A text in a language of choice, for a page that shows both."""
+    return load_translations(language).gettext(identifier)
+
+
 def page_environment(language: Language) -> Environment:
     environment = Environment(
         loader=PackageLoader("onboarding"),
@@ -58,6 +83,11 @@ def page_environment(language: Language) -> Environment:
         trim_blocks=True,
         lstrip_blocks=True,
     )
+    environment.filters["moment"] = partial(local_moment, language=language)
+    environment.filters["moment_in"] = local_moment
+    environment.globals["languages"] = list(Language)
+    environment.globals["text_in"] = text_in
+    environment.globals["message_id"] = message_id
     # The i18n extension adds this method when it is loaded, so the checker
     # cannot see it on the class.
     environment.install_gettext_translations(  # type: ignore[attr-defined]

@@ -32,3 +32,117 @@ msgstr "Ein Fehler ist aufgetreten"
 
 msgid "error.500.text"
 msgstr "Der Fehler liegt bei uns. Bitte versuchen Sie es später noch einmal."
+
+msgid "login.again"
+msgstr "Neu anmelden"
+
+msgid "login.other_account"
+msgstr "Abmelden und ein anderes Konto benutzen"
+
+msgid "login.required.heading"
+msgstr "Bitte melden Sie sich an"
+
+msgid "login.required.text"
+msgstr "Ihre Anmeldung ist abgelaufen. Es wurde nichts gespeichert."
+
+msgid "login.failed.heading"
+msgstr "Die Anmeldung hat nicht geklappt"
+
+msgid "login.failed.text"
+msgstr "Die Anmeldung wurde abgebrochen oder hat zu lange gedauert."
+
+msgid "login.refused.heading"
+msgstr "Kein Zugriff"
+
+msgid "login.refused.text"
+msgstr "Diese Seiten sind nur für den Vorstand und die AG Technik."
+
+msgid "staff.navigation"
+msgstr "Navigation"
+
+msgid "staff.overview"
+msgstr "Übersicht"
+
+msgid "staff.logout"
+msgstr "Abmelden"
+
+msgid "overview.logged_in_as"
+msgstr "Angemeldet als"
+
+msgid "overview.open_invites"
+msgstr "Offene Einladungen"
+
+msgid "overview.no_open_invites"
+msgstr "Es gibt keine offene Einladung."
+
+msgid "overview.closed_invites"
+msgstr "Benutzt, widerrufen oder abgelaufen (letzte 30 Tage)"
+
+msgid "overview.no_closed_invites"
+msgstr "Keine in den letzten 30 Tagen."
+
+msgid "invite.new"
+msgstr "Neue Einladung"
+
+msgid "invite.without_label"
+msgstr "Ohne Bezeichnung"
+
+msgid "invite.valid_until"
+msgstr "Gültig bis"
+
+msgid "invite.created_by"
+msgstr "Erstellt von"
+
+msgid "invite.revoke"
+msgstr "Widerrufen"
+
+msgid "invite.used_on"
+msgstr "Benutzt am"
+
+msgid "invite.revoked_by"
+msgstr "Widerrufen von"
+
+msgid "invite.expired_on"
+msgstr "Abgelaufen am"
+
+msgid "invite.label"
+msgstr "Bezeichnung"
+
+msgid "invite.label_hint"
+msgstr "Nur für die Übersicht. Höchstens der Familienname, sonst nichts über die Familie."
+
+msgid "invite.days"
+msgstr "Gültig für wie viele Tage?"
+
+msgid "invite.days_hint"
+msgstr "Von 1 bis 60 Tagen."
+
+msgid "invite.create"
+msgstr "Einladung erstellen"
+
+msgid "invite.created"
+msgstr "Einladung erstellt"
+
+msgid "invite.shown_once"
+msgstr "Link und QR-Code werden nur jetzt gezeigt. Drucken Sie die Seite aus oder kopieren Sie den Link, bevor Sie sie verlassen. Der Link gilt für einen Antrag."
+
+msgid "invite.instructions"
+msgstr "Scannen Sie den Code oder öffnen Sie den Link, um den Aufnahmeantrag auszufüllen."
+
+msgid "invite.qr_code"
+msgstr "QR-Code des Links"
+
+msgid "invite.link"
+msgstr "Link für die Familie"
+
+msgid "invite.copy"
+msgstr "Link kopieren"
+
+msgid "invite.copied"
+msgstr "Kopiert"
+
+msgid "error.label_too_long"
+msgstr "Höchstens 100 Zeichen."
+
+msgid "error.days_outside_limits"
+msgstr "Bitte eine Zahl von 1 bis 60 eingeben."

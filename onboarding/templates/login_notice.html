@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{# In both languages and without the switch: this answer cannot be asked for
+   again in another language. #}
+{% block title %}{{ _(page.heading) }}{% endblock %}
+{% block language_switch %}{% endblock %}
+{% block content %}
+<h1>{{ _(page.heading) }}</h1>
+{% for shown in languages %}
+<p lang="{{ shown }}">{{ text_in(shown, page.explanation) }}
+  <a href="{{ page.link }}">{{ text_in(shown, page.link_text) }}</a></p>
+{% endfor %}
+{% endblock %}

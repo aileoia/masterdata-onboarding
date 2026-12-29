@@ -13,29 +13,38 @@ def secret_file(tmp_path: Path) -> Path:
     return path
 
 
-def test_reads_the_settings_and_their_defaults(secret_file: Path) -> None:
-    settings = load_settings(
-        {
-            "PUBLIC_URL": "https://join.example.com/",
-            "SESSION_SECRET_FILE": str(secret_file),
-        }
-    )
+@pytest.fixture
+def environment(secret_file: Path) -> dict[str, str]:
+    """The settings that have no default a test can use."""
+    return {
+        "PUBLIC_URL": "https://join.example.com/",
+        "SESSION_SECRET_FILE": str(secret_file),
+        "OIDC_ISSUER_URL": "https://auth.example.com/application/o/onboarding",
+        "OIDC_CLIENT_SECRET_FILE": str(secret_file),
+    }
+
+
+def test_reads_the_settings_and_their_defaults(environment: dict[str, str]) -> None:
+    settings = load_settings(environment)
 
     assert settings.public_url == "https://join.example.com"
     assert settings.database_path == Path("/data/onboarding.sqlite3")
     assert settings.session_secret == "not-to-be-shown"
     assert settings.log_level == "INFO"
+    assert settings.oidc_issuer_url == (
+        "https://auth.example.com/application/o/onboarding/"
+    )
+    assert settings.oidc_client_id == "masterdata-onboarding"
+    assert settings.allowed_groups == {"vorstand", "ag-technik"}
+    assert settings.invite_default_days == 14
     assert settings.secure_cookies
     assert "not-to-be-shown" not in repr(settings)
 
 
-def test_cookies_work_without_https_on_localhost_only(secret_file: Path) -> None:
-    settings = load_settings(
-        {
-            "PUBLIC_URL": "http://localhost:8000",
-            "SESSION_SECRET_FILE": str(secret_file),
-        }
-    )
+def test_cookies_work_without_https_on_localhost_only(
+    environment: dict[str, str],
+) -> None:
+    settings = load_settings(environment | {"PUBLIC_URL": "http://localhost:8000"})
 
     assert not settings.secure_cookies
 
@@ -47,30 +56,30 @@ def test_cookies_work_without_https_on_localhost_only(secret_file: Path) -> None
         ("PUBLIC_URL", "http://join.example.com"),
         ("SESSION_SECRET_FILE", "/does/not/exist"),
         ("LOG_LEVEL", "LOUD"),
+        ("OIDC_ISSUER_URL", ""),
+        ("OIDC_ISSUER_URL", "http://auth.example.com/"),
+        ("OIDC_CLIENT_SECRET_FILE", "/does/not/exist"),
+        ("ALLOWED_GROUPS", " , "),
+        ("INVITE_DEFAULT_DAYS", "0"),
+        ("INVITE_DEFAULT_DAYS", "61"),
+        ("INVITE_DEFAULT_DAYS", "two"),
     ],
 )
-def test_an_unusable_setting_is_named(secret_file: Path, name: str, value: str) -> None:
-    environment = {
-        "PUBLIC_URL": "https://join.example.com",
-        "SESSION_SECRET_FILE": str(secret_file),
-        name: value,
-    }
-
+def test_an_unusable_setting_is_named(
+    environment: dict[str, str], name: str, value: str
+) -> None:
     with pytest.raises(SettingsError, match=name):
-        load_settings(environment)
+        load_settings(environment | {name: value})
 
 
-def test_an_empty_secret_is_refused(tmp_path: Path) -> None:
+def test_an_empty_secret_is_refused(
+    environment: dict[str, str], tmp_path: Path
+) -> None:
     empty = tmp_path / "empty"
     empty.write_text("\n")
 
     with pytest.raises(SettingsError, match="SESSION_SECRET_FILE"):
-        load_settings(
-            {
-                "PUBLIC_URL": "https://join.example.com",
-                "SESSION_SECRET_FILE": str(empty),
-            }
-        )
+        load_settings(environment | {"SESSION_SECRET_FILE": str(empty)})
 
 
 def test_the_service_does_not_start_without_a_required_setting(

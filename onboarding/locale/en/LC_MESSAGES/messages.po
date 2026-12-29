@@ -32,3 +32,117 @@ msgstr "Something went wrong"
 
 msgid "error.500.text"
 msgstr "The mistake is on our side. Please try again later."
+
+msgid "login.again"
+msgstr "Log in again"
+
+msgid "login.other_account"
+msgstr "Log out and use another account"
+
+msgid "login.required.heading"
+msgstr "Please log in"
+
+msgid "login.required.text"
+msgstr "Your login has ended. Nothing was saved."
+
+msgid "login.failed.heading"
+msgstr "The login did not work"
+
+msgid "login.failed.text"
+msgstr "The login was cancelled or took too long."
+
+msgid "login.refused.heading"
+msgstr "No access"
+
+msgid "login.refused.text"
+msgstr "These pages are only for the board and the technical working group."
+
+msgid "staff.navigation"
+msgstr "Navigation"
+
+msgid "staff.overview"
+msgstr "Overview"
+
+msgid "staff.logout"
+msgstr "Log out"
+
+msgid "overview.logged_in_as"
+msgstr "Logged in as"
+
+msgid "overview.open_invites"
+msgstr "Open invites"
+
+msgid "overview.no_open_invites"
+msgstr "There is no open invite."
+
+msgid "overview.closed_invites"
+msgstr "Used, revoked or expired (last 30 days)"
+
+msgid "overview.no_closed_invites"
+msgstr "None in the last 30 days."
+
+msgid "invite.new"
+msgstr "New invite"
+
+msgid "invite.without_label"
+msgstr "Without a label"
+
+msgid "invite.valid_until"
+msgstr "Valid until"
+
+msgid "invite.created_by"
+msgstr "Created by"
+
+msgid "invite.revoke"
+msgstr "Revoke"
+
+msgid "invite.used_on"
+msgstr "Used on"
+
+msgid "invite.revoked_by"
+msgstr "Revoked by"
+
+msgid "invite.expired_on"
+msgstr "Expired on"
+
+msgid "invite.label"
+msgstr "Label"
+
+msgid "invite.label_hint"
+msgstr "Only for the overview. At most the family name, nothing else about the family."
+
+msgid "invite.days"
+msgstr "Valid for how many days?"
+
+msgid "invite.days_hint"
+msgstr "From 1 to 60 days."
+
+msgid "invite.create"
+msgstr "Create invite"
+
+msgid "invite.created"
+msgstr "Invite created"
+
+msgid "invite.shown_once"
+msgstr "The link and the QR code are shown only now. Print this page or copy the link before you leave it. The link is good for one application."
+
+msgid "invite.instructions"
+msgstr "Scan the code or open the link to fill in the membership application."
+
+msgid "invite.qr_code"
+msgstr "QR code of the link"
+
+msgid "invite.link"
+msgstr "Link for the family"
+
+msgid "invite.copy"
+msgstr "Copy link"
+
+msgid "invite.copied"
+msgstr "Copied"
+
+msgid "error.label_too_long"
+msgstr "At most 100 characters."
+
+msgid "error.days_outside_limits"
+msgstr "Please enter a number from 1 to 60."

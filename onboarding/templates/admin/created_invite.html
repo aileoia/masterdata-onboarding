@@ -1,0 +1,26 @@
+{% extends "admin/layout.html" %}
+{% block title %}{{ _("invite.created") }}{% endblock %}
+{# No switch: asking for this page again would not show the link. #}
+{% block language_switch %}{% endblock %}
+{% block content %}
+<div class="no-print">
+  <h1>{{ _("invite.created") }}</h1>
+  <p class="notice">{{ _("invite.shown_once") }}</p>
+</div>
+<div class="handout">
+  {% for shown in languages %}
+  <p lang="{{ shown }}">{{ text_in(shown, message_id("invite.instructions")) }}</p>
+  {% endfor %}
+  <div class="qr-code" role="img" aria-label="{{ _('invite.qr_code') }}">{{ page.qr_code }}</div>
+  <p class="print-only">{{ page.link }}</p>
+  {% for shown in languages %}
+  <p lang="{{ shown }}">{{ text_in(shown, message_id("invite.valid_until")) }} {{ page.invite.expires_at | moment_in(shown) }}</p>
+  {% endfor %}
+</div>
+<div class="no-print field">
+  <label for="link">{{ _("invite.link") }}</label>
+  <input id="link" type="url" value="{{ page.link }}" readonly>
+  <button type="button" class="quiet" data-copy="link" data-copied="{{ _('invite.copied') }}" hidden>{{ _("invite.copy") }}</button>
+</div>
+<script src="/static/copy.js" defer></script>
+{% endblock %}

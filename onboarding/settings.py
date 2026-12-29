@@ -5,6 +5,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from onboarding.invites import MAXIMUM_DAYS, MINIMUM_DAYS
+
 
 class SettingsError(Exception):
     """A setting is missing or not usable; the message names it."""
@@ -16,6 +18,13 @@ class Settings:
     """The service's own address, without a slash at the end."""
     database_path: Path
     session_secret: str = field(repr=False)
+    oidc_issuer_url: str
+    """Authentik's address of our application, with a slash at the end."""
+    oidc_client_secret: str = field(repr=False)
+    oidc_client_id: str = "masterdata-onboarding"
+    allowed_groups: frozenset[str] = frozenset({"vorstand", "ag-technik"})
+    """Who may open the staff pages."""
+    invite_default_days: int = 14
     log_level: str = "INFO"
 
     @property
@@ -62,6 +71,30 @@ def log_level(environment: Mapping[str, str]) -> str:
     return value
 
 
+def oidc_issuer_url(environment: Mapping[str, str]) -> str:
+    value = required(environment, "OIDC_ISSUER_URL").rstrip("/")
+    if not value.startswith("https://"):
+        raise SettingsError("OIDC_ISSUER_URL must start with https://")
+    return f"{value}/"
+
+
+def allowed_groups(environment: Mapping[str, str]) -> frozenset[str]:
+    value = optional(environment, "ALLOWED_GROUPS", "vorstand,ag-technik")
+    groups = frozenset(name.strip() for name in value.split(",")) - {""}
+    if not groups:
+        raise SettingsError("ALLOWED_GROUPS names no group")
+    return groups
+
+
+def invite_default_days(environment: Mapping[str, str]) -> int:
+    value = optional(environment, "INVITE_DEFAULT_DAYS", "14")
+    if not value.isdecimal() or not MINIMUM_DAYS <= int(value) <= MAXIMUM_DAYS:
+        raise SettingsError(
+            f"INVITE_DEFAULT_DAYS must be from {MINIMUM_DAYS} to {MAXIMUM_DAYS}"
+        )
+    return int(value)
+
+
 def database_path(environment: Mapping[str, str]) -> Path:
     return Path(optional(environment, "DATABASE_PATH", "/data/onboarding.sqlite3"))
 
@@ -73,5 +106,12 @@ def load_settings(environment: Mapping[str, str]) -> Settings:
         session_secret=secret(
             environment, "SESSION_SECRET_FILE", "/run/secrets/session_secret"
         ),
+        oidc_issuer_url=oidc_issuer_url(environment),
+        oidc_client_id=optional(environment, "OIDC_CLIENT_ID", "masterdata-onboarding"),
+        oidc_client_secret=secret(
+            environment, "OIDC_CLIENT_SECRET_FILE", "/run/secrets/oidc_client_secret"
+        ),
+        allowed_groups=allowed_groups(environment),
+        invite_default_days=invite_default_days(environment),
         log_level=log_level(environment),
     )

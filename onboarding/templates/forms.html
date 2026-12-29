@@ -1,3 +1,21 @@
 {% macro csrf_field(csrf_token) %}
 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 {% endmacro %}
+
+{# An input with its label; page.errors names the text id of its error. #}
+{% macro field(page, name, label, type="text", value="", hint="") %}
+{% set error = page.errors.get(name) %}
+<div class="field">
+  <label for="{{ name }}">{{ label }}</label>
+  {% if hint %}
+  <p class="hint" id="{{ name }}-hint">{{ hint }}</p>
+  {% endif %}
+  {% if error %}
+  <p class="error" id="{{ name }}-error">{{ _(error) }}</p>
+  {% endif %}
+  <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ value }}"
+    {% if error %}aria-invalid="true" {% endif %}
+    {% if hint or error %}aria-describedby="{% if hint %}{{ name }}-hint{% endif %}{% if error %} {{ name }}-error{% endif %}" {% endif %}
+    {{ kwargs | xmlattr }}>
+</div>
+{% endmacro %}

@@ -1,0 +1,12 @@
+{% extends "admin/layout.html" %}
+{% from "forms.html" import csrf_field, field with context %}
+{% block title %}{{ _("invite.new") }}{% endblock %}
+{% block content %}
+<h1>{{ _("invite.new") }}</h1>
+<form method="post" action="/admin/invites/new" novalidate>
+  {{ csrf_field(csrf_token) }}
+  {{ field(page, "label", _("invite.label"), value=page.label, hint=_("invite.label_hint"), maxlength=page.maximum_label_length, autocomplete="off") }}
+  {{ field(page, "days", _("invite.days"), type="number", value=page.days, hint=_("invite.days_hint"), min=page.minimum_days, max=page.maximum_days, required=True) }}
+  <button>{{ _("invite.create") }}</button>
+</form>
+{% endblock %}

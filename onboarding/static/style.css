@@ -60,3 +60,128 @@ a {
   font-weight: 600;
   text-decoration: none;
 }
+
+.staff-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.error {
+  margin: 0;
+  color: var(--error);
+  font-weight: 600;
+}
+
+.notice {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--accent);
+  background: var(--surface);
+}
+
+.field {
+  margin: 1.25rem 0;
+}
+
+.field label {
+  display: block;
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: 0.35rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+  color: inherit;
+  background: var(--background);
+  font: inherit;
+}
+
+input[aria-invalid="true"] {
+  border: 2px solid var(--error);
+}
+
+button,
+.button {
+  display: inline-block;
+  min-height: 2.75rem;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.35rem;
+  color: var(--on-accent);
+  background: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button.quiet {
+  color: var(--accent);
+  background: transparent;
+}
+
+.field button {
+  margin-top: 0.5rem;
+}
+
+[hidden] {
+  display: none;
+}
+
+.records {
+  padding: 0;
+  list-style: none;
+}
+
+.records li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border);
+}
+
+/* Scanners need dark on light, also in the dark colour scheme. */
+.qr-code {
+  width: fit-content;
+  background: #ffffff;
+}
+
+.qr-code svg {
+  display: block;
+  width: 17rem;
+  max-width: 100%;
+}
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  .page-header,
+  .no-print {
+    display: none;
+  }
+
+  .print-only {
+    display: block;
+  }
+
+  .qr-code svg {
+    width: 6cm;
+    height: 6cm;
+  }
+}

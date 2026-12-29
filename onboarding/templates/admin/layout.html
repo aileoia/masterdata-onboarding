@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "forms.html" import csrf_field %}
+{% block navigation %}
+<nav class="staff-navigation" aria-label="{{ _('staff.navigation') }}">
+  <a href="/admin/">{{ _("staff.overview") }}</a>
+  <form method="post" action="/admin/logout">
+    {{ csrf_field(csrf_token) }}
+    <button class="quiet">{{ _("staff.logout") }}</button>
+  </form>
+</nav>
+{% endblock %}
