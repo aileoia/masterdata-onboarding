@@ -42,6 +42,8 @@ class GroupKind(StrEnum):
 
 
 class PostingPolicy(StrEnum):
+    # No mailing list: mail to the group's address is not delivered.
+    NO_LIST = "no_list"
     PUBLIC = "public"
     MEMBERS_ONLY = "members_only"
 
@@ -51,6 +53,8 @@ class KitaGroup:
     slug: str
     name: str
     posting_policy: PostingPolicy
+    # Whether the group's members may log in to Nextcloud.
+    nextcloud_access: bool
 
 
 @dataclass(frozen=True)
@@ -59,6 +63,7 @@ class Group:
     name: str
     kind: GroupKind
     posting_policy: PostingPolicy
+    nextcloud_access: bool
 
 
 @dataclass(frozen=True)

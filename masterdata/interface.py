@@ -7,7 +7,7 @@ without touching them.
 
 from typing import Protocol
 
-from masterdata.model import AssociationSettings, LinkRecord, Record
+from masterdata.model import AssociationSettings, LinkRecord, Record, RecordKind
 
 
 class MasterDataError(Exception):
@@ -16,7 +16,15 @@ class MasterDataError(Exception):
 
 class MasterData(Protocol):
     def read[R: Record](self, kind: type[R]) -> list[R]:
-        """Every stored record of one kind, inactive ones included."""
+        """Every complete record of one kind, inactive ones included."""
+        ...
+
+    def incomplete(self, kind: RecordKind) -> list[str]:
+        """One line for each stored record that read() leaves out, and why.
+
+        Only a store that keeps half-typed records has any. The lines name no
+        field values.
+        """
         ...
 
     def create(self, record: Record) -> None:

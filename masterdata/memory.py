@@ -62,6 +62,9 @@ class MemoryMasterData:
     def read[R: Record](self, kind: type[R]) -> list[R]:
         return [record for record in self.records.values() if isinstance(record, kind)]
 
+    def incomplete(self, kind: RecordKind) -> list[str]:
+        return []
+
     def create(self, record: Record) -> None:
         key = store_key(record)
         if key in self.records:
