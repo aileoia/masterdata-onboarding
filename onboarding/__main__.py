@@ -1,0 +1,69 @@
+"""masterdata-onboarding serve | health"""
+
+import argparse
+import logging
+import os
+import sys
+from urllib.error import URLError
+from urllib.request import urlopen
+
+import uvicorn
+
+from onboarding.app import create_app
+from onboarding.database import upgrade_database
+from onboarding.settings import Settings, SettingsError, load_settings
+
+PORT: int = 8000
+
+
+def health() -> int:
+    """Ask the running service; reads no setting, so any container can."""
+    try:
+        with urlopen(f"http://127.0.0.1:{PORT}/health", timeout=5) as answer:
+            healthy = answer.status == 200
+    except (URLError, TimeoutError):
+        healthy = False
+    print("ok" if healthy else "not reachable")
+    return 0 if healthy else 1
+
+
+def serve(settings: Settings) -> None:
+    upgrade_database(settings.database_path)
+    # One process only: SQLite and the housekeeping rely on it. No access log,
+    # because the address of an invite contains its token.
+    uvicorn.run(
+        create_app(settings),
+        host="0.0.0.0",
+        port=PORT,
+        access_log=False,
+        server_header=False,
+        log_config=None,
+    )
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        prog="masterdata-onboarding",
+        description="Invite-only application form for new member families.",
+    )
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("serve", help="upgrade the database and run the service")
+    commands.add_parser("health", help="print the running service's health")
+    arguments = parser.parse_args()
+    command: str = arguments.command
+    if command == "health":
+        return health()
+    try:
+        settings = load_settings(os.environ)
+    except SettingsError as error:
+        print(f"masterdata-onboarding: {error}", file=sys.stderr)
+        return 2
+    logging.basicConfig(
+        level=settings.log_level, format="%(asctime)s %(levelname)s %(message)s"
+    )
+    serve(settings)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

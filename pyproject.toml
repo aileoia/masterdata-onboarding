@@ -1,0 +1,35 @@
+[project]
+name = "masterdata-onboarding"
+version = "0.1.0"
+description = "Invite-only self-service application form for new member families"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.16",
+    "authlib>=1.6",
+    "babel>=2.17",
+    "email-validator>=2.2",
+    "fastapi>=0.120",
+    "httpx>=0.28",
+    "itsdangerous>=2.2",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.20",
+    "schwifty>=2025.9",
+    "segno>=1.6",
+    "sqlalchemy>=2.0",
+    "uvicorn>=0.35",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "mypy>=1.13", "black>=26.12", "pre-commit>=4"]
+
+[tool.uv]
+# The image runs the packages from the working directory; nothing is built.
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"

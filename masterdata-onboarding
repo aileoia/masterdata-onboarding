@@ -1,0 +1,9 @@
+#!/usr/bin/env python3
+"""masterdata-onboarding serve | health; see the README."""
+
+import sys
+
+from onboarding.__main__ import main
+
+if __name__ == "__main__":
+    sys.exit(main())

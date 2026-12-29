@@ -1,0 +1,10 @@
+*
+!pyproject.toml
+!uv.lock
+!masterdata-onboarding
+!onboarding/
+!masterdata/
+!alembic.ini
+!alembic/
+**/__pycache__
+**/*.mo

@@ -1,1 +1,78 @@
 # masterdata-onboarding
+
+Self-service membership application for new families of an association. A
+staff member creates a one-time invite (a link and its QR code), the parents
+fill in a form on their phone, staff check and complete it, and on approval
+the service creates the family in the association's master data. It never
+changes or removes a record there.
+
+The rules it follows are the OpenSpec capability `member-onboarding` in the
+association's admin repository. This repository holds no secret and no real
+data, in no commit.
+
+So far it is a skeleton: health check, sessions, protected forms, two
+languages and the database. The features follow.
+
+## Configuration
+
+Settings come from the environment. A setting ending in `_FILE` names a file
+that holds the value.
+
+| Variable | Meaning |
+| --- | --- |
+| `PUBLIC_URL` | required; the service's own address, for example `https://join.example.com` |
+| `SESSION_SECRET_FILE` | the secret that signs the session cookie; default `/run/secrets/session_secret` |
+| `DATABASE_PATH` | the SQLite database; default `/data/onboarding.sqlite3` |
+| `LOG_LEVEL` | default `INFO` |
+
+## Commands
+
+The image's entry point is `masterdata-onboarding`; its default command is
+`serve`.
+
+```sh
+masterdata-onboarding serve    # upgrade the database, then serve port 8000
+masterdata-onboarding health   # whether the running service answers
+```
+
+## Development
+
+```sh
+uv sync
+uv run pybabel compile --directory onboarding/locale --domain messages
+openssl rand -hex 32 > /tmp/onboarding-session-secret
+PUBLIC_URL=http://localhost:8000 \
+  DATABASE_PATH=/tmp/onboarding.sqlite3 \
+  SESSION_SECRET_FILE=/tmp/onboarding-session-secret \
+  uv run ./masterdata-onboarding serve
+```
+
+```sh
+uv run pytest
+uv run pre-commit install
+```
+
+`masterdata/` is a copy of part of the domain package in the admin
+repository, with its source commit in `masterdata/SOURCE`. Change it there and
+refresh the copy with `bin/vendor-masterdata copy`; never edit it here.
+
+### Texts and translations
+
+Templates and code name a text by an id such as `error.404.heading`; the
+German and the English text are in `onboarding/locale/`. Python code marks an
+id with `message_id("...")`. A test fails when a catalogue misses an id or
+keeps one that is no longer used. To add new ids to both catalogues:
+
+```sh
+uv run pybabel extract --mapping-file babel.cfg --keywords message_id \
+  --no-location --omit-header --output-file /tmp/messages.pot .
+uv run pybabel update --input-file /tmp/messages.pot \
+  --output-dir onboarding/locale --domain messages \
+  --no-fuzzy-matching --ignore-obsolete
+```
+
+### Releasing
+
+Set the version in `pyproject.toml` and push an annotated tag `v<version>`.
+GitHub Actions runs the checks and publishes
+`ghcr.io/aileoia/masterdata-onboarding:<version>`.

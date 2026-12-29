@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="{{ language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="page-header">
+    {% block navigation %}{% endblock %}
+    {% block language_switch %}
+    <nav class="languages" aria-label="{{ _('base.language') }}">
+      <a href="?lang=de" lang="de" hreflang="de"{% if language == "de" %} aria-current="true"{% endif %}>Deutsch</a>
+      <a href="?lang=en" lang="en" hreflang="en"{% if language == "en" %} aria-current="true"{% endif %}>English</a>
+    </nav>
+    {% endblock %}
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

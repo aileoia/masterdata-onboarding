@@ -1,0 +1,15 @@
+repos:
+  - repo: https://github.com/psf/black-pre-commit-mirror
+    rev: 26.12.0
+    hooks:
+      - id: black
+  # mypy from the locked environment, so it checks against the same library
+  # versions the tests and the image use.
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy
+        entry: uv run --frozen mypy --scripts-are-modules
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
