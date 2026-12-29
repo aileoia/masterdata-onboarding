@@ -31,6 +31,7 @@ def test_every_connection_has_the_pragmas(tmp_path: Path) -> None:
         assert connection.scalar(text("PRAGMA journal_mode")) == "wal"
         assert connection.scalar(text("PRAGMA foreign_keys")) == 1
         assert connection.scalar(text("PRAGMA busy_timeout")) == 5000
+        assert connection.scalar(text("PRAGMA secure_delete")) == 1
     engine.dispose()
 
 
