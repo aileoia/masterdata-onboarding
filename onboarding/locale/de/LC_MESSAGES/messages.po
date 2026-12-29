@@ -146,3 +146,183 @@ msgstr "Höchstens 100 Zeichen."
 
 msgid "error.days_outside_limits"
 msgstr "Bitte eine Zahl von 1 bis 60 eingeben."
+
+msgid "closed_link.heading"
+msgstr "Dieser Link gilt nicht mehr"
+
+msgid "closed_link.text"
+msgstr "Bitte fragen Sie den Vorstand nach einem neuen Link."
+
+msgid "thanks.heading"
+msgstr "Vielen Dank!"
+
+msgid "thanks.text"
+msgstr "Der Vorstand prüft Ihren Antrag. Sie bekommen eine E-Mail, sobald Ihr Konto bereit ist."
+
+msgid "form.heading"
+msgstr "Aufnahmeantrag"
+
+msgid "form.introduction"
+msgstr "Willkommen! Bitte füllen Sie dieses Formular einmal für Ihre ganze Familie aus."
+
+msgid "form.optional_fields"
+msgstr "Felder ohne den Zusatz „freiwillig“ sind Pflichtfelder."
+
+msgid "form.has_errors"
+msgstr "Bitte prüfen Sie die rot markierten Felder. Es wurde noch nichts abgeschickt."
+
+msgid "form.household"
+msgstr "Adresse"
+
+msgid "form.street"
+msgstr "Straße und Hausnummer"
+
+msgid "form.postal_code"
+msgstr "Postleitzahl"
+
+msgid "form.city"
+msgstr "Ort"
+
+msgid "form.first_guardian"
+msgstr "Erstes Elternteil"
+
+msgid "form.second_guardian"
+msgstr "Zweites Elternteil (freiwillig)"
+
+msgid "form.second_guardian_hint"
+msgstr "Nur ausfüllen, wenn das zweite Elternteil im selben Haushalt wohnt. Sonst alles leer lassen."
+
+msgid "form.first_name"
+msgstr "Vorname"
+
+msgid "form.last_name"
+msgstr "Nachname"
+
+msgid "form.birth_date"
+msgstr "Geburtsdatum"
+
+msgid "form.email"
+msgstr "E-Mail-Adresse"
+
+msgid "form.email_hint"
+msgstr "Jedes Elternteil braucht eine eigene Adresse."
+
+msgid "form.phone"
+msgstr "Telefonnummer (freiwillig)"
+
+msgid "form.membership"
+msgstr "Mitgliedschaft im Verein"
+
+msgid "form.membership_hint"
+msgstr "Jede Familie hat mindestens ein zahlendes Mitglied."
+
+msgid "membership.paying_voting"
+msgstr "Zahlendes Mitglied"
+
+msgid "membership.paying_voting.explanation"
+msgstr "Zahlt den Mitgliedsbeitrag und stimmt in der Mitgliederversammlung ab."
+
+msgid "membership.non_paying_voting"
+msgstr "Mitglied ohne Beitrag"
+
+msgid "membership.non_paying_voting.explanation"
+msgstr "Zahlt nichts und stimmt in der Mitgliederversammlung ab."
+
+msgid "membership.none"
+msgstr "Kein Mitglied"
+
+msgid "membership.none.explanation"
+msgstr "Ist als Elternteil in der Kita dabei, aber nicht im Verein."
+
+msgid "form.iban"
+msgstr "IBAN"
+
+msgid "form.iban_hint"
+msgstr "Nur für zahlende Mitglieder nötig, für den Mitgliedsbeitrag."
+
+msgid "form.children"
+msgstr "Kinder"
+
+msgid "form.child"
+msgstr "Kind"
+
+msgid "form.planned_entry_date"
+msgstr "Geplanter Start in der Kita (freiwillig)"
+
+msgid "form.planned_entry_date_hint"
+msgstr "Wenn Sie das Datum schon kennen."
+
+msgid "form.add_child"
+msgstr "Weiteres Kind hinzufügen"
+
+msgid "form.remove_child"
+msgstr "Entfernen: Kind"
+
+msgid "form.finish"
+msgstr "Abschluss"
+
+msgid "form.note"
+msgstr "Nachricht an den Vorstand (freiwillig)"
+
+msgid "form.note_hint"
+msgstr "Höchstens 1000 Zeichen."
+
+msgid "form.privacy_consent"
+msgstr "Ich habe die Datenschutzerklärung gelesen und bin einverstanden, dass der Verein diese Angaben für die Mitgliedschaft und die Betreuung verarbeitet."
+
+msgid "form.privacy_policy"
+msgstr "Datenschutzerklärung lesen (neues Fenster)"
+
+msgid "form.submit"
+msgstr "Antrag abschicken"
+
+msgid "error.required"
+msgstr "Bitte ausfüllen."
+
+msgid "error.too_long"
+msgstr "Der Text ist zu lang oder enthält ungültige Zeichen."
+
+msgid "error.postal_code"
+msgstr "Bitte fünf Ziffern eingeben, zum Beispiel 01099."
+
+msgid "error.date"
+msgstr "Bitte ein gültiges Datum eingeben."
+
+msgid "error.date_in_the_future"
+msgstr "Dieses Datum liegt in der Zukunft."
+
+msgid "error.entry_before_birth"
+msgstr "Der Start in der Kita liegt vor dem Geburtsdatum."
+
+msgid "error.email"
+msgstr "Bitte eine gültige E-Mail-Adresse eingeben."
+
+msgid "error.email_duplicate"
+msgstr "Diese Adresse hat schon das erste Elternteil. Bitte eine andere eingeben."
+
+msgid "error.phone"
+msgstr "Bitte nur Ziffern, Leerzeichen und die Zeichen + ( ) / - verwenden, höchstens 40."
+
+msgid "error.membership"
+msgstr "Bitte eine der Möglichkeiten auswählen."
+
+msgid "error.no_paying_member"
+msgstr "Jede Familie braucht ein zahlendes Mitglied. Bitte wählen Sie das bei mindestens einem Elternteil."
+
+msgid "error.iban"
+msgstr "Diese IBAN ist nicht gültig. Bitte prüfen Sie die Ziffern."
+
+msgid "error.iban_required"
+msgstr "Zahlende Mitglieder brauchen eine IBAN."
+
+msgid "error.too_many_children"
+msgstr "Höchstens sechs Kinder in einem Antrag."
+
+msgid "error.privacy_consent"
+msgstr "Ohne diese Zustimmung können wir den Antrag nicht annehmen."
+
+msgid "mail.notification.text"
+msgstr "Ein neuer Aufnahmeantrag wartet auf die Prüfung."
+
+msgid "mail.notification.invite"
+msgstr "Einladung:"

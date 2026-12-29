@@ -2,7 +2,9 @@
 
 from collections.abc import Iterator
 from datetime import UTC, datetime
+from email.message import EmailMessage
 from pathlib import Path
+from smtplib import SMTPRecipientsRefused
 
 import pytest
 from babel.messages.mofile import write_mo
@@ -16,6 +18,7 @@ from onboarding.app import create_app
 from onboarding.database import database_url, open_engine, upgrade_database
 from onboarding.i18n import LOCALE_DIRECTORY, Language
 from onboarding.identity import Identity, LoginFailed
+from onboarding.mail import SmtpSecurity, SmtpSettings
 from onboarding.settings import Settings
 
 
@@ -37,6 +40,10 @@ def settings(tmp_path: Path) -> Settings:
         session_secret="a secret for tests only",
         oidc_issuer_url="https://auth.example.com/application/o/onboarding/",
         oidc_client_secret="another secret for tests only",
+        privacy_policy_url="https://example.com/privacy",
+        smtp=SmtpSettings("mail.example.com", 1025, SmtpSecurity.PLAIN),
+        mail_from="onboarding@example.com",
+        notify_email="staff@example.com",
     )
 
 
@@ -73,6 +80,26 @@ class FakeIdentityProvider:
         return "https://auth.example.com/end-session/"
 
 
+class MemoryMailer:
+    """Keeps the mails, or refuses them as a broken mail server would."""
+
+    def __init__(self) -> None:
+        self.sent: list[EmailMessage] = []
+        self.broken = False
+
+    def send(self, message: EmailMessage) -> None:
+        if self.broken:
+            raise SMTPRecipientsRefused(
+                {"staff@example.com": (550, b"staff@example.com is unknown")}
+            )
+        self.sent.append(message)
+
+
+@pytest.fixture
+def mailer() -> MemoryMailer:
+    return MemoryMailer()
+
+
 @pytest.fixture
 def clock() -> StoppedClock:
     return StoppedClock()
@@ -85,10 +112,13 @@ def identity_provider() -> FakeIdentityProvider:
 
 @pytest.fixture
 def application(
-    settings: Settings, identity_provider: FakeIdentityProvider, clock: StoppedClock
+    settings: Settings,
+    identity_provider: FakeIdentityProvider,
+    mailer: MemoryMailer,
+    clock: StoppedClock,
 ) -> FastAPI:
     upgrade_database(settings.database_path)
-    return create_app(settings, identity_provider, clock)
+    return create_app(settings, identity_provider, mailer, clock)
 
 
 @pytest.fixture

@@ -2,6 +2,9 @@
 
 from collections.abc import Callable
 from datetime import UTC, datetime
+from zoneinfo import ZoneInfo
+
+LOCAL_TIME: ZoneInfo = ZoneInfo("Europe/Berlin")
 
 type Clock = Callable[[], datetime]
 

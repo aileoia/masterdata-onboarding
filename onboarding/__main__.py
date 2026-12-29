@@ -12,10 +12,13 @@ import uvicorn
 from onboarding.app import create_app
 from onboarding.clock import utc_now
 from onboarding.database import upgrade_database
+from onboarding.mail import SmtpMailer, SmtpSecurity
 from onboarding.oidc import AuthentikProvider
 from onboarding.settings import Settings, SettingsError, load_settings
 
 PORT: int = 8000
+
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 def health() -> int:
@@ -31,6 +34,8 @@ def health() -> int:
 
 def serve(settings: Settings) -> None:
     upgrade_database(settings.database_path)
+    if settings.smtp.security is SmtpSecurity.PLAIN:
+        logger.warning("event=unprotected_mail setting=SMTP_SECURITY")
     identity_provider = AuthentikProvider(
         settings.oidc_issuer_url,
         settings.oidc_client_id,
@@ -40,7 +45,7 @@ def serve(settings: Settings) -> None:
     # One process only: SQLite and the housekeeping rely on it. No access log,
     # because the address of an invite contains its token.
     uvicorn.run(
-        create_app(settings, identity_provider, utc_now),
+        create_app(settings, identity_provider, SmtpMailer(settings.smtp), utc_now),
         host="0.0.0.0",
         port=PORT,
         access_log=False,

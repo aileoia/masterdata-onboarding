@@ -24,14 +24,16 @@ from onboarding.identity import (
     LoginRequired,
     StaffGate,
 )
+from onboarding.failures import FailureMiddleware
 from onboarding.i18n import message_id
+from onboarding.mail import Mailer
 from onboarding.pages import LoginNotice, Pages
 from onboarding.routes import health
 from onboarding.routes.admin import admin_router
+from onboarding.routes.parent import parent_router
 from onboarding.security_headers import (
     BodyLimitMiddleware,
     SecurityHeadersMiddleware,
-    set_security_headers,
 )
 from onboarding.settings import Settings
 
@@ -82,22 +84,18 @@ def add_error_pages(application: FastAPI, pages: Pages, logout_url: str) -> None
         )
         return pages.render(request, notice, status.HTTP_403_FORBIDDEN)
 
-    def failed(request: Request, _error: Exception) -> Response:
-        # Starlette sends this one from outside every middleware.
-        response = pages.render_error(request, 500)
-        set_security_headers(response.headers)
-        return response
-
     application.add_exception_handler(HTTPException, refused)
     application.add_exception_handler(RequestValidationError, invalid)
     application.add_exception_handler(LoginRequired, login_required)
     application.add_exception_handler(LoginFailed, login_failed)
     application.add_exception_handler(LoginRefused, login_refused)
-    application.add_exception_handler(Exception, failed)
 
 
 def create_app(
-    settings: Settings, identity_provider: IdentityProvider, clock: Clock
+    settings: Settings,
+    identity_provider: IdentityProvider,
+    mailer: Mailer,
+    clock: Clock,
 ) -> FastAPI:
     engine = open_engine(database_url(settings.database_path))
 
@@ -106,6 +104,7 @@ def create_app(
         yield
         engine.dispose()
 
+    sessions = session_factory(engine)
     gate = StaffGate(settings.allowed_groups, clock)
     application = FastAPI(
         title="masterdata-onboarding",
@@ -116,19 +115,20 @@ def create_app(
         # In this order: without a login the answer is 401, not "wrong token".
         dependencies=[Depends(gate), Depends(require_csrf_token)],
     )
-    pages = Pages(settings.secure_cookies)
+    pages = Pages(settings)
     add_error_pages(application, pages, identity_provider.logout_url())
     application.include_router(health.router)
     application.include_router(
         admin_router(
             settings,
             pages,
-            session_factory(engine),
+            sessions,
             identity_provider,
             gate,
             clock,
         )
     )
+    application.include_router(parent_router(settings, pages, sessions, mailer, clock))
     application.mount("/static", StaticFiles(directory=STATIC_DIRECTORY), "static")
 
     # The middleware added last sees a request first.
@@ -141,5 +141,9 @@ def create_app(
         https_only=settings.secure_cookies,
     )
     application.add_middleware(BodyLimitMiddleware)
+    application.add_middleware(
+        FailureMiddleware,
+        error_page=lambda request: pages.render_error(request, 500),
+    )
     application.add_middleware(SecurityHeadersMiddleware)
     return application

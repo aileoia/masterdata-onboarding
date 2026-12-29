@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from onboarding.__main__ import main
+from onboarding.mail import SmtpSecurity, SmtpSettings
 from onboarding.settings import SettingsError, load_settings
 
 
@@ -21,6 +22,11 @@ def environment(secret_file: Path) -> dict[str, str]:
         "SESSION_SECRET_FILE": str(secret_file),
         "OIDC_ISSUER_URL": "https://auth.example.com/application/o/onboarding",
         "OIDC_CLIENT_SECRET_FILE": str(secret_file),
+        "PRIVACY_POLICY_URL": "https://example.com/privacy",
+        "SMTP_HOST": "smtp.example.com",
+        "SMTP_USER": "onboarding@example.com",
+        "SMTP_PASSWORD_FILE": str(secret_file),
+        "MAIL_FROM": "onboarding@example.com",
     }
 
 
@@ -37,6 +43,15 @@ def test_reads_the_settings_and_their_defaults(environment: dict[str, str]) -> N
     assert settings.oidc_client_id == "masterdata-onboarding"
     assert settings.allowed_groups == {"vorstand", "ag-technik"}
     assert settings.invite_default_days == 14
+    assert settings.smtp == SmtpSettings(
+        "smtp.example.com",
+        465,
+        SmtpSecurity.SSL,
+        "onboarding@example.com",
+        "not-to-be-shown",
+    )
+    assert settings.notify_email is None
+    assert settings.association_name == "Cocolores"
     assert settings.secure_cookies
     assert "not-to-be-shown" not in repr(settings)
 
@@ -60,6 +75,14 @@ def test_cookies_work_without_https_on_localhost_only(
         ("OIDC_ISSUER_URL", "http://auth.example.com/"),
         ("OIDC_CLIENT_SECRET_FILE", "/does/not/exist"),
         ("ALLOWED_GROUPS", " , "),
+        ("PRIVACY_POLICY_URL", ""),
+        ("PRIVACY_POLICY_URL", "javascript:alert(1)"),
+        ("SMTP_HOST", ""),
+        ("SMTP_PORT", "smtp"),
+        ("SMTP_SECURITY", "none"),
+        ("SMTP_USER", ""),
+        ("SMTP_PASSWORD_FILE", "/does/not/exist"),
+        ("MAIL_FROM", ""),
         ("INVITE_DEFAULT_DAYS", "0"),
         ("INVITE_DEFAULT_DAYS", "61"),
         ("INVITE_DEFAULT_DAYS", "two"),
@@ -70,6 +93,15 @@ def test_an_unusable_setting_is_named(
 ) -> None:
     with pytest.raises(SettingsError, match=name):
         load_settings(environment | {name: value})
+
+
+def test_a_mail_catcher_needs_no_login(environment: dict[str, str]) -> None:
+    del environment["SMTP_USER"], environment["SMTP_PASSWORD_FILE"]
+    catcher = {"SMTP_SECURITY": "plain", "SMTP_PORT": "1025"}
+
+    settings = load_settings(environment | catcher)
+
+    assert settings.smtp == SmtpSettings("smtp.example.com", 1025, SmtpSecurity.PLAIN)
 
 
 def test_an_empty_secret_is_refused(

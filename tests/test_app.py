@@ -1,3 +1,5 @@
+import logging
+
 import pytest
 from fastapi import FastAPI, Request
 from fastapi.testclient import TestClient
@@ -61,8 +63,30 @@ def test_every_response_has_the_security_headers(
     assert (answer.headers.get("Cache-Control") == "no-store") == is_page
 
 
-def test_a_failure_does_not_show_its_message(form_client: TestClient) -> None:
-    assert "Beispiel" not in form_client.get("/failing").text
+def test_a_failure_shows_and_logs_its_place_but_not_its_message(
+    form_client: TestClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.DEBUG)
+
+    page = form_client.get("/failing").text
+
+    assert "Ein Fehler ist aufgetreten" in page
+    assert "event=failure error=RuntimeError at=" in caplog.text
+    assert "test_app.py:" in caplog.text
+    for text in (page, caplog.text):
+        assert "Beispiel" not in text
+
+
+def test_no_failure_reaches_the_web_server(application: FastAPI) -> None:
+    """uvicorn would log it with its message."""
+
+    @application.get("/failing")
+    def fail() -> None:
+        raise RuntimeError("Anna Beispiel")
+
+    # This client raises whatever leaves the application.
+    with TestClient(application, base_url="https://join.example.com") as strict:
+        assert strict.get("/failing").status_code == 500
 
 
 def test_a_form_with_the_token_of_the_session_is_accepted(

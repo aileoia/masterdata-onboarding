@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% from "forms.html" import csrf_field, field with context %}
+{% block title %}{{ _("form.heading") }}{% endblock %}
+{# Buttons of the form instead of links, so that nothing typed is lost. #}
+{% block language_switch %}
+<div class="languages" role="group" aria-label="{{ _('base.language') }}">
+  <button class="link" form="application" name="action" value="show" formaction="?lang=de" lang="de"{% if language == "de" %} aria-current="true"{% endif %}>Deutsch</button>
+  <button class="link" form="application" name="action" value="show" formaction="?lang=en" lang="en"{% if language == "en" %} aria-current="true"{% endif %}>English</button>
+</div>
+{% endblock %}
+{% block content %}
+<h1>{{ _("form.heading") }}</h1>
+<p>{{ _("form.introduction") }}</p>
+<p class="hint">{{ _("form.optional_fields") }}</p>
+{% if page.errors %}
+<p class="error" role="alert">{{ _("form.has_errors") }}</p>
+{% endif %}
+<form id="application" method="post" novalidate>
+  {# The first button of a form is the one the enter key presses. #}
+  <button class="visually-hidden" name="action" value="submit" tabindex="-1" aria-hidden="true">{{ _("form.submit") }}</button>
+  {{ csrf_field(csrf_token) }}
+  <input type="hidden" name="child_count" value="{{ page.fields.children | length }}">
+
+  <fieldset>
+    <legend>{{ _("form.household") }}</legend>
+    {{ field(page, "household.street", _("form.street"), value=page.fields.household.street, maxlength=page.maximum_address_length, autocomplete="street-address", required=True) }}
+    {{ field(page, "household.postal_code", _("form.postal_code"), value=page.fields.household.postal_code, maxlength=5, inputmode="numeric", autocomplete="postal-code", required=True) }}
+    {{ field(page, "household.city", _("form.city"), value=page.fields.household.city, maxlength=page.maximum_address_length, autocomplete="address-level2", required=True) }}
+  </fieldset>
+
+  {% for guardian in page.fields.both_guardians %}
+  {% set path = "guardians." ~ loop.index0 %}
+  {% set required = loop.first %}
+  <fieldset>
+    <legend>{% if loop.first %}{{ _("form.first_guardian") }}{% else %}{{ _("form.second_guardian") }}{% endif %}</legend>
+    {% if not loop.first %}
+    <p class="hint">{{ _("form.second_guardian_hint") }}</p>
+    {% endif %}
+    {{ field(page, path ~ ".first_name", _("form.first_name"), value=guardian.first_name, maxlength=page.maximum_name_length, autocomplete="given-name" if loop.first else "off", required=required) }}
+    {{ field(page, path ~ ".last_name", _("form.last_name"), value=guardian.last_name, maxlength=page.maximum_name_length, autocomplete="family-name" if loop.first else "off", required=required) }}
+    {{ field(page, path ~ ".birth_date", _("form.birth_date"), type="date", value=guardian.birth_date, max=page.today, autocomplete="bday" if loop.first else "off", required=required) }}
+    {{ field(page, path ~ ".email", _("form.email"), type="email", value=guardian.email, hint=_("form.email_hint"), autocomplete="email" if loop.first else "off", required=required) }}
+    {{ field(page, path ~ ".phone", _("form.phone"), type="tel", value=guardian.phone, maxlength=40, autocomplete="tel" if loop.first else "off") }}
+    {% set membership = path ~ ".membership" %}
+    {% set error = page.errors.get(membership) %}
+    <fieldset class="choices" id="{{ membership }}"{% if error %} aria-describedby="{{ membership }}-error"{% endif %}>
+      <legend>{{ _("form.membership") }}</legend>
+      {% if loop.first %}
+      <p class="hint">{{ _("form.membership_hint") }}</p>
+      {% endif %}
+      {% if error %}
+      <p class="error" id="{{ membership }}-error">{{ _(error) }}</p>
+      {% endif %}
+      {% for option in page.membership_options %}
+      <label class="choice">
+        <input type="radio" name="{{ membership }}" value="{{ option.status }}"{% if guardian.membership == option.status %} checked{% endif %}>
+        <span><strong>{{ _(option.name) }}</strong><br>{{ _(option.explanation) }}</span>
+      </label>
+      {% endfor %}
+    </fieldset>
+    {{ field(page, path ~ ".iban", _("form.iban"), value=guardian.iban, hint=_("form.iban_hint"), maxlength=42, autocomplete="off", autocapitalize="characters", spellcheck="false") }}
+  </fieldset>
+  {% endfor %}
+
+  <fieldset id="children">
+    <legend>{{ _("form.children") }}</legend>
+    {% if page.errors.get("children") %}
+    <p class="error">{{ _(page.errors["children"]) }}</p>
+    {% endif %}
+    {% for child in page.fields.children %}
+    {% set path = "children." ~ loop.index0 %}
+    <fieldset class="child">
+      <legend>{{ _("form.child") }} {{ loop.index }}</legend>
+      {{ field(page, path ~ ".first_name", _("form.first_name"), value=child.first_name, maxlength=page.maximum_name_length, autocomplete="off", required=True) }}
+      {{ field(page, path ~ ".last_name", _("form.last_name"), value=child.last_name, maxlength=page.maximum_name_length, autocomplete="off", required=True) }}
+      {{ field(page, path ~ ".birth_date", _("form.birth_date"), type="date", value=child.birth_date, max=page.today, autocomplete="off", required=True) }}
+      {{ field(page, path ~ ".planned_entry_date", _("form.planned_entry_date"), type="date", value=child.planned_entry_date, hint=_("form.planned_entry_date_hint"), autocomplete="off") }}
+      {% if page.fields.children | length > 1 %}
+      <button class="quiet" name="action" value="remove_child:{{ loop.index0 }}" formaction="#children">{{ _("form.remove_child") }} {{ loop.index }}</button>
+      {% endif %}
+    </fieldset>
+    {% endfor %}
+    {% if page.fields.children | length < page.maximum_children %}
+    <button class="quiet" name="action" value="add_child" formaction="#children">{{ _("form.add_child") }}</button>
+    {% endif %}
+  </fieldset>
+
+  <fieldset>
+    <legend>{{ _("form.finish") }}</legend>
+    {% set error = page.errors.get("note") %}
+    <div class="field">
+      <label for="note">{{ _("form.note") }}</label>
+      <p class="hint" id="note-hint">{{ _("form.note_hint") }}</p>
+      {% if error %}
+      <p class="error" id="note-error">{{ _(error) }}</p>
+      {% endif %}
+      <textarea id="note" name="note" rows="4" maxlength="{{ page.maximum_note_length }}" aria-describedby="note-hint{% if error %} note-error{% endif %}"{% if error %} aria-invalid="true"{% endif %}>
+{{ page.fields.note }}</textarea>
+    </div>
+    {% set error = page.errors.get("privacy_consent") %}
+    {% if error %}
+    <p class="error" id="privacy_consent-error">{{ _(error) }}</p>
+    {% endif %}
+    <label class="choice">
+      <input id="privacy_consent" type="checkbox" name="privacy_consent" value="yes"{% if page.fields.privacy_consent %} checked{% endif %}{% if error %} aria-invalid="true" aria-describedby="privacy_consent-error"{% endif %} required>
+      <span>{{ _("form.privacy_consent") }}</span>
+    </label>
+    <p><a href="{{ page.privacy_policy_url }}" target="_blank" rel="noopener">{{ _("form.privacy_policy") }}</a></p>
+  </fieldset>
+  <button name="action" value="submit">{{ _("form.submit") }}</button>
+</form>
+{% endblock %}

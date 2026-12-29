@@ -15,7 +15,7 @@ from onboarding.app import create_app
 from onboarding.database import upgrade_database
 from onboarding.oidc import AuthentikProvider
 from onboarding.settings import Settings
-from tests.conftest import StoppedClock
+from tests.conftest import MemoryMailer, StoppedClock
 
 ISSUER: str = "https://auth.example.com/application/o/onboarding/"
 
@@ -93,7 +93,7 @@ def oidc_client(
     )
     provider.client.client_kwargs["transport"] = httpx2.MockTransport(authentik)
     upgrade_database(settings.database_path)
-    application: FastAPI = create_app(settings, provider, clock)
+    application: FastAPI = create_app(settings, provider, MemoryMailer(), clock)
     with TestClient(
         application, base_url="https://join.example.com", follow_redirects=False
     ) as opened:

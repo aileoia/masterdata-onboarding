@@ -5,13 +5,13 @@ from datetime import datetime
 from functools import partial
 from http import HTTPStatus
 from typing import ClassVar
-from zoneinfo import ZoneInfo
 
 from babel.dates import format_date
 from fastapi import Request
 from fastapi.responses import HTMLResponse
 from jinja2 import Environment, PackageLoader, StrictUndefined
 
+from onboarding.clock import LOCAL_TIME
 from onboarding.csrf import csrf_token
 from onboarding.i18n import (
     Language,
@@ -19,9 +19,9 @@ from onboarding.i18n import (
     message_id,
     remember_language,
     request_language,
+    text_in,
 )
-
-LOCAL_TIME: ZoneInfo = ZoneInfo("Europe/Berlin")
+from onboarding.settings import Settings
 
 
 @dataclass(frozen=True)
@@ -69,12 +69,7 @@ def local_moment(moment: datetime, language: Language) -> str:
     return f"{day}, {local:%H:%M}"
 
 
-def text_in(language: Language, identifier: str) -> str:
-    """A text in a language of choice, for a page that shows both."""
-    return load_translations(language).gettext(identifier)
-
-
-def page_environment(language: Language) -> Environment:
+def page_environment(language: Language, association_name: str) -> Environment:
     environment = Environment(
         loader=PackageLoader("onboarding"),
         autoescape=True,
@@ -85,6 +80,7 @@ def page_environment(language: Language) -> Environment:
     )
     environment.filters["moment"] = partial(local_moment, language=language)
     environment.filters["moment_in"] = local_moment
+    environment.globals["association_name"] = association_name
     environment.globals["languages"] = list(Language)
     environment.globals["text_in"] = text_in
     environment.globals["message_id"] = message_id
@@ -97,10 +93,11 @@ def page_environment(language: Language) -> Environment:
 
 
 class Pages:
-    def __init__(self, secure_cookies: bool) -> None:
-        self.secure_cookies = secure_cookies
+    def __init__(self, settings: Settings) -> None:
+        self.secure_cookies = settings.secure_cookies
         self.environments: dict[Language, Environment] = {
-            language: page_environment(language) for language in Language
+            language: page_environment(language, settings.association_name)
+            for language in Language
         }
 
     def render(

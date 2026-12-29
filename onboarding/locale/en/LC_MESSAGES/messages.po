@@ -146,3 +146,183 @@ msgstr "At most 100 characters."
 
 msgid "error.days_outside_limits"
 msgstr "Please enter a number from 1 to 60."
+
+msgid "closed_link.heading"
+msgstr "This link is no longer valid"
+
+msgid "closed_link.text"
+msgstr "Please ask the board for a new one."
+
+msgid "thanks.heading"
+msgstr "Thank you!"
+
+msgid "thanks.text"
+msgstr "The board will review your application. You will receive an email when your account is ready."
+
+msgid "form.heading"
+msgstr "Membership application"
+
+msgid "form.introduction"
+msgstr "Welcome! Please fill in this form once for your whole family."
+
+msgid "form.optional_fields"
+msgstr "Fields are required unless they say “optional”."
+
+msgid "form.has_errors"
+msgstr "Please check the fields marked in red. Nothing has been sent yet."
+
+msgid "form.household"
+msgstr "Address"
+
+msgid "form.street"
+msgstr "Street and house number"
+
+msgid "form.postal_code"
+msgstr "Postal code"
+
+msgid "form.city"
+msgstr "City"
+
+msgid "form.first_guardian"
+msgstr "First parent"
+
+msgid "form.second_guardian"
+msgstr "Second parent (optional)"
+
+msgid "form.second_guardian_hint"
+msgstr "Only if the second parent lives in the same household. Otherwise leave everything empty."
+
+msgid "form.first_name"
+msgstr "First name"
+
+msgid "form.last_name"
+msgstr "Last name"
+
+msgid "form.birth_date"
+msgstr "Date of birth"
+
+msgid "form.email"
+msgstr "Email address"
+
+msgid "form.email_hint"
+msgstr "Each parent needs an address of their own."
+
+msgid "form.phone"
+msgstr "Phone number (optional)"
+
+msgid "form.membership"
+msgstr "Membership in the association"
+
+msgid "form.membership_hint"
+msgstr "Every family has at least one paying member."
+
+msgid "membership.paying_voting"
+msgstr "Paying member"
+
+msgid "membership.paying_voting.explanation"
+msgstr "Pays the membership fee and votes in the general meeting."
+
+msgid "membership.non_paying_voting"
+msgstr "Member without a fee"
+
+msgid "membership.non_paying_voting.explanation"
+msgstr "Pays nothing and votes in the general meeting."
+
+msgid "membership.none"
+msgstr "Not a member"
+
+msgid "membership.none.explanation"
+msgstr "Takes part in the kindergarten as a parent, but does not join the association."
+
+msgid "form.iban"
+msgstr "IBAN"
+
+msgid "form.iban_hint"
+msgstr "Only needed for paying members, for the membership fee."
+
+msgid "form.children"
+msgstr "Children"
+
+msgid "form.child"
+msgstr "Child"
+
+msgid "form.planned_entry_date"
+msgstr "Planned start in the kindergarten (optional)"
+
+msgid "form.planned_entry_date_hint"
+msgstr "If you already know the date."
+
+msgid "form.add_child"
+msgstr "Add another child"
+
+msgid "form.remove_child"
+msgstr "Remove child"
+
+msgid "form.finish"
+msgstr "Finish"
+
+msgid "form.note"
+msgstr "Note to the board (optional)"
+
+msgid "form.note_hint"
+msgstr "At most 1000 characters."
+
+msgid "form.privacy_consent"
+msgstr "I have read the privacy policy and agree that the association processes this information for the membership and the childcare."
+
+msgid "form.privacy_policy"
+msgstr "Read the privacy policy (new window)"
+
+msgid "form.submit"
+msgstr "Send application"
+
+msgid "error.required"
+msgstr "Please fill this in."
+
+msgid "error.too_long"
+msgstr "The text is too long or contains invalid characters."
+
+msgid "error.postal_code"
+msgstr "Please enter five digits, for example 01099."
+
+msgid "error.date"
+msgstr "Please enter a valid date."
+
+msgid "error.date_in_the_future"
+msgstr "This date is in the future."
+
+msgid "error.entry_before_birth"
+msgstr "The start in the kindergarten is before the date of birth."
+
+msgid "error.email"
+msgstr "Please enter a valid email address."
+
+msgid "error.email_duplicate"
+msgstr "The first parent already has this address. Please enter another one."
+
+msgid "error.phone"
+msgstr "Please use only digits, spaces and the characters + ( ) / -, at most 40."
+
+msgid "error.membership"
+msgstr "Please choose one of the options."
+
+msgid "error.no_paying_member"
+msgstr "Every family needs a paying member. Please choose this for at least one parent."
+
+msgid "error.iban"
+msgstr "This IBAN is not valid. Please check the digits."
+
+msgid "error.iban_required"
+msgstr "Paying members need an IBAN."
+
+msgid "error.too_many_children"
+msgstr "At most six children in one application."
+
+msgid "error.privacy_consent"
+msgstr "We cannot accept the application without this consent."
+
+msgid "mail.notification.text"
+msgstr "A new membership application is waiting for review."
+
+msgid "mail.notification.invite"
+msgstr "Invite:"

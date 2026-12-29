@@ -10,8 +10,8 @@ The rules it follows are the OpenSpec capability `member-onboarding` in the
 association's admin repository. This repository holds no secret and no real
 data, in no commit.
 
-So far staff can log in and create, list and revoke invites. The form behind
-the link and the review of applications follow.
+So far staff can create, list and revoke invites, and a family can send one
+application per invite. The review of applications follows.
 
 ## Configuration
 
@@ -27,6 +27,15 @@ that holds the value.
 | `OIDC_CLIENT_SECRET_FILE` | default `/run/secrets/oidc_client_secret` |
 | `ALLOWED_GROUPS` | the groups that may open the staff pages, comma-separated; default `vorstand,ag-technik` |
 | `INVITE_DEFAULT_DAYS` | how long an invite is valid unless staff choose otherwise, 1 to 60; default `14` |
+| `PRIVACY_POLICY_URL` | required; linked next to the consent on the form. `/static/privacy-demo.html` is a placeholder for a demo |
+| `ASSOCIATION_NAME` | in page titles and mail subjects; default `Cocolores` |
+| `SMTP_HOST` | required |
+| `SMTP_PORT` | default `465` |
+| `SMTP_SECURITY` | `ssl` (default), `starttls`, or `plain`: no encryption and no login, only for a mail catcher |
+| `SMTP_USER` | required unless `plain` |
+| `SMTP_PASSWORD_FILE` | default `/run/secrets/smtp_password`; not read with `plain` |
+| `MAIL_FROM` | required; the sender of every mail |
+| `NOTIFY_EMAIL` | who is told about a new application; nobody when it is empty |
 | `DATABASE_PATH` | the SQLite database; default `/data/onboarding.sqlite3` |
 | `LOG_LEVEL` | default `INFO` |
 
@@ -50,6 +59,9 @@ openssl rand -hex 32 > /tmp/onboarding-oidc-client-secret
 PUBLIC_URL=http://localhost:8000 \
   OIDC_ISSUER_URL=https://auth.example.com/application/o/masterdata-onboarding/ \
   OIDC_CLIENT_SECRET_FILE=/tmp/onboarding-oidc-client-secret \
+  PRIVACY_POLICY_URL=http://localhost:8000/static/privacy-demo.html \
+  SMTP_HOST=localhost SMTP_PORT=1025 SMTP_SECURITY=plain \
+  MAIL_FROM=onboarding@example.com \
   DATABASE_PATH=/tmp/onboarding.sqlite3 \
   SESSION_SECRET_FILE=/tmp/onboarding-session-secret \
   uv run ./masterdata-onboarding serve

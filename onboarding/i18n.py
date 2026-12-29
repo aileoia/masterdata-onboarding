@@ -1,6 +1,7 @@
 """The two languages of the pages, and which of them a request gets."""
 
 from enum import StrEnum
+from functools import cache
 from pathlib import Path
 
 from babel.support import Translations
@@ -23,6 +24,7 @@ def message_id(identifier: str) -> str:
     return identifier
 
 
+@cache
 def load_translations(language: Language) -> Translations:
     path = LOCALE_DIRECTORY / language / "LC_MESSAGES" / "messages.mo"
     if not path.is_file():
@@ -31,6 +33,11 @@ def load_translations(language: Language) -> Translations:
         )
     with path.open("rb") as catalogue:
         return Translations(catalogue)
+
+
+def text_in(language: Language, identifier: str) -> str:
+    """A text in a language of choice, for what shows both."""
+    return load_translations(language).gettext(identifier)
 
 
 def language_named(value: str | None) -> Language | None:

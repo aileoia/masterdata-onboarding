@@ -95,7 +95,8 @@ a {
   font-weight: 600;
 }
 
-input {
+input,
+textarea {
   width: 100%;
   min-height: 2.75rem;
   margin-top: 0.35rem;
@@ -107,7 +108,7 @@ input {
   font: inherit;
 }
 
-input[aria-invalid="true"] {
+[aria-invalid="true"] {
   border: 2px solid var(--error);
 }
 
@@ -152,6 +153,78 @@ button.quiet {
   justify-content: space-between;
   padding: 0.75rem 0;
   border-top: 1px solid var(--border);
+}
+
+fieldset {
+  margin: 1.5rem 0;
+  padding: 0.5rem 1rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+}
+
+legend {
+  padding: 0 0.35rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+fieldset fieldset {
+  margin: 1rem 0;
+}
+
+fieldset fieldset legend {
+  font-size: 1.05rem;
+}
+
+.choices {
+  padding: 0;
+  border: 0;
+}
+
+.choices legend {
+  padding: 0;
+}
+
+.choice {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.6rem 0;
+}
+
+.choice input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  min-height: 0;
+  margin: 0.1rem 0 0;
+  accent-color: var(--accent);
+}
+
+button.link {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  color: var(--accent);
+  background: none;
+  font-weight: 400;
+  text-decoration: underline;
+}
+
+button.link[aria-current="true"] {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 /* Scanners need dark on light, also in the dark colour scheme. */

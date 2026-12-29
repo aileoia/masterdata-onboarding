@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from onboarding.invites import MAXIMUM_DAYS, MINIMUM_DAYS
+from onboarding.mail import SmtpSecurity, SmtpSettings
 
 
 class SettingsError(Exception):
@@ -21,6 +22,12 @@ class Settings:
     oidc_issuer_url: str
     """Authentik's address of our application, with a slash at the end."""
     oidc_client_secret: str = field(repr=False)
+    privacy_policy_url: str
+    smtp: SmtpSettings
+    mail_from: str
+    notify_email: str | None = None
+    """Who is told about a new application; nobody when it is empty."""
+    association_name: str = "Cocolores"
     oidc_client_id: str = "masterdata-onboarding"
     allowed_groups: frozenset[str] = frozenset({"vorstand", "ag-technik"})
     """Who may open the staff pages."""
@@ -95,6 +102,33 @@ def invite_default_days(environment: Mapping[str, str]) -> int:
     return int(value)
 
 
+def privacy_policy_url(environment: Mapping[str, str]) -> str:
+    value = required(environment, "PRIVACY_POLICY_URL")
+    # It becomes a link on the form, so not javascript: or the like.
+    if not value.startswith(("https://", "http://localhost")):
+        raise SettingsError("PRIVACY_POLICY_URL must start with https://")
+    return value
+
+
+def smtp_settings(environment: Mapping[str, str]) -> SmtpSettings:
+    host = required(environment, "SMTP_HOST")
+    port = optional(environment, "SMTP_PORT", "465")
+    if not port.isdecimal():
+        raise SettingsError("SMTP_PORT must be a number")
+    security = optional(environment, "SMTP_SECURITY", SmtpSecurity.SSL)
+    if security not in set(SmtpSecurity):
+        raise SettingsError(f"SMTP_SECURITY must be one of {', '.join(SmtpSecurity)}")
+    if security == SmtpSecurity.PLAIN:
+        return SmtpSettings(host, int(port), SmtpSecurity.PLAIN)
+    return SmtpSettings(
+        host,
+        int(port),
+        SmtpSecurity(security),
+        required(environment, "SMTP_USER"),
+        secret(environment, "SMTP_PASSWORD_FILE", "/run/secrets/smtp_password"),
+    )
+
+
 def database_path(environment: Mapping[str, str]) -> Path:
     return Path(optional(environment, "DATABASE_PATH", "/data/onboarding.sqlite3"))
 
@@ -111,6 +145,11 @@ def load_settings(environment: Mapping[str, str]) -> Settings:
         oidc_client_secret=secret(
             environment, "OIDC_CLIENT_SECRET_FILE", "/run/secrets/oidc_client_secret"
         ),
+        privacy_policy_url=privacy_policy_url(environment),
+        smtp=smtp_settings(environment),
+        mail_from=required(environment, "MAIL_FROM"),
+        notify_email=optional(environment, "NOTIFY_EMAIL", "") or None,
+        association_name=optional(environment, "ASSOCIATION_NAME", "Cocolores"),
         allowed_groups=allowed_groups(environment),
         invite_default_days=invite_default_days(environment),
         log_level=log_level(environment),

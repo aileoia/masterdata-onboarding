@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ _("thanks.heading") }}{% endblock %}
+{# No switch: asking for this page again would say that the link is used. #}
+{% block language_switch %}{% endblock %}
+{% block content %}
+<h1>{{ _("thanks.heading") }}</h1>
+<p>{{ _("thanks.text") }}</p>
+{% endblock %}
