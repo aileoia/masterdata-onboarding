@@ -6,6 +6,7 @@ import threading
 from collections.abc import Callable, Iterator
 from dataclasses import replace
 from datetime import date, timedelta
+from email.message import EmailMessage
 
 import pytest
 from fastapi.testclient import TestClient
@@ -654,6 +655,29 @@ def test_the_welcome_mail_is_for_those_with_a_login(
     for name, value in (FAMILY | SECOND_GUARDIAN).items():
         if name.endswith(("name", "email", "street", "phone", "note")):
             assert value not in service_log(caplog)
+
+
+def test_the_welcome_mails_leave_after_the_decision_is_stored(
+    family: str,
+    approve: Approve,
+    mailer: MemoryMailer,
+    engine: Engine,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen: list[tuple[ApplicationState, str | None]] = []
+
+    def look(_message: EmailMessage) -> None:
+        with session_factory(engine).begin() as session:
+            application = session.get_one(Application, family)
+            seen.append((application.state, application.payload))
+            # The database is free: a slow mail server blocks nobody.
+            session.get_one(Invite, application.invite_id).label = "written"
+
+    monkeypatch.setattr(mailer, "send", look)
+
+    assert approve(family, {}) == 303
+
+    assert seen == [(ApplicationState.APPROVED, None)] * 2
 
 
 def test_a_failed_welcome_mail_is_shown(
