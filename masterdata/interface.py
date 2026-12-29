@@ -7,11 +7,25 @@ without touching them.
 
 from typing import Protocol
 
-from masterdata.model import AssociationSettings, LinkRecord, Record, RecordKind
+from masterdata.model import (
+    AssociationSettings,
+    LinkRecord,
+    Record,
+    RecordKind,
+    describe,
+    empty_fields,
+)
 
 
 class MasterDataError(Exception):
     """A backend refused or failed an operation."""
+
+
+def refuse_empty_fields(record: Record) -> None:
+    """For create and update: read() would leave such a record out."""
+    empty = empty_fields(record)
+    if empty:
+        raise MasterDataError(f"{describe(record)} has no {', '.join(empty)}")
 
 
 class MasterData(Protocol):
@@ -28,7 +42,11 @@ class MasterData(Protocol):
         ...
 
     def create(self, record: Record) -> None:
-        """Store a new record; fails when one with the same identity exists."""
+        """Store a new record; what it stored, read() returns.
+
+        Fails when one with the same identity exists or a required field is
+        empty.
+        """
         ...
 
     def update(self, record: Record) -> None:

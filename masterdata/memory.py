@@ -2,12 +2,12 @@
 
 It refuses a second record with the same identity, an update of a missing
 record, and a reference to a record that does not exist. It does not check
-the unique email and username that Directus enforces.
+the unique email and username that Grist enforces.
 """
 
 from dataclasses import dataclass, field
 
-from masterdata.interface import MasterDataError
+from masterdata.interface import MasterDataError, refuse_empty_fields
 from masterdata.model import (
     AssociationSettings,
     Child,
@@ -66,6 +66,7 @@ class MemoryMasterData:
         return []
 
     def create(self, record: Record) -> None:
+        refuse_empty_fields(record)
         key = store_key(record)
         if key in self.records:
             raise MasterDataError(f"{describe(record)} exists already")
@@ -73,6 +74,7 @@ class MemoryMasterData:
         self.records[key] = record
 
     def update(self, record: Record) -> None:
+        refuse_empty_fields(record)
         key = store_key(record)
         if key not in self.records:
             raise MasterDataError(f"{describe(record)} does not exist")

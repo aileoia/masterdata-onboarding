@@ -2,7 +2,7 @@
 
 Records refer to each other by stable keys, never by storage identifiers:
 the slug of a Kita group or group, and the key of every other record. A key
-is the demo-data id of a seeded record (stored in Directus as external_id),
+is the demo-data id of a seeded record (stored in Grist as external_id),
 or the backend's own identifier of a record entered by hand.
 """
 
@@ -200,6 +200,36 @@ def identity(record: Record) -> tuple[str, ...]:
             return (record.person, record.child)
         case GroupMember():
             return (record.group, record.person)
+
+
+def empty_fields(record: Record) -> list[str]:
+    """The required fields without a value; a record with one is not stored.
+
+    A year or an amount of 0 counts as none: Grist stores it in a cell nobody
+    has filled in.
+    """
+    required: dict[str, str | int]
+    match record:
+        case KitaGroup() | Group():
+            required = {"slug": record.slug, "name": record.name}
+        case Household():
+            required = {"key": record.key, "name": record.name}
+        case Person() | Child():
+            required = {
+                "key": record.key,
+                "first_name": record.first_name,
+                "last_name": record.last_name,
+            }
+        case Payment():
+            required = {
+                "key": record.key,
+                "fee_year": record.fee_year,
+                "amount_cents": record.amount_cents,
+            }
+        case Membership() | Guardianship() | GroupMember():
+            # Their other required fields are links, which must exist anyway.
+            required = {}
+    return [name for name, value in required.items() if not value]
 
 
 def describe(record: Record) -> str:
