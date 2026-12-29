@@ -95,17 +95,54 @@ class Notification:
         return message
 
 
-def send_notification(mailer: Mailer, notification: Notification) -> None:
-    """Send it, or log that it failed: the application is stored already."""
-    application = notification.application_id
+@dataclass(frozen=True)
+class WelcomeMails:
+    """Tells a guardian the username and how to set the first password."""
+
+    sender: str
+    reply_to: str | None
+    association_name: str
+    recovery_url: str
+
+    def message(self, address: str, username: str, first: Language) -> EmailMessage:
+        message = EmailMessage()
+        message["From"] = self.sender
+        message["To"] = address
+        if self.reply_to is not None:
+            message["Reply-To"] = self.reply_to
+        message["Subject"] = f"{self.association_name}: Willkommen / Welcome"
+        languages = [first, *(other for other in Language if other is not first)]
+        texts = [
+            text_in(language, message_id("mail.welcome.text")).format(
+                association=self.association_name,
+                username=username,
+                address=self.recovery_url,
+            )
+            for language in languages
+        ]
+        message.set_content("\n----------\n\n".join(texts))
+        return message
+
+
+def was_sent(mailer: Mailer, message: EmailMessage, subject: str) -> bool:
+    """Send a mail; a failure is only logged, what it tells has happened."""
     try:
-        mailer.send(notification.message())
+        mailer.send(message)
     except OSError as error:
         # The class only: the message of the error may hold the address.
-        logger.error(
-            "event=mail_failed mail=notification application=%s error=%s",
-            application,
-            type(error).__name__,
-        )
-    else:
-        logger.info("event=mail_sent mail=notification application=%s", application)
+        logger.error("event=mail_failed %s error=%s", subject, type(error).__name__)
+        return False
+    logger.info("event=mail_sent %s", subject)
+    return True
+
+
+def send_notification(mailer: Mailer, notification: Notification) -> None:
+    subject = f"mail=notification application={notification.application_id}"
+    was_sent(mailer, notification.message(), subject)
+
+
+def send_welcome_mail(
+    mailer: Mailer, message: EmailMessage, application_id: str, guardian: int
+) -> bool:
+    subject = f"mail=welcome application={application_id} guardian={guardian}"
+    return was_sent(mailer, message, subject)

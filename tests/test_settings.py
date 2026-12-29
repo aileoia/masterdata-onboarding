@@ -2,7 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from onboarding.__main__ import main
+from masterdata.grist import GristMasterData
+from onboarding.__main__ import main, master_data
 from onboarding.mail import SmtpSecurity, SmtpSettings
 from onboarding.settings import SettingsError, load_settings
 
@@ -27,6 +28,9 @@ def environment(secret_file: Path) -> dict[str, str]:
         "SMTP_USER": "onboarding@example.com",
         "SMTP_PASSWORD_FILE": str(secret_file),
         "MAIL_FROM": "onboarding@example.com",
+        "AUTHENTIK_RECOVERY_URL": "https://auth.example.com/recovery/",
+        "GRIST_URL": "http://grist-gate:8080/",
+        "GRIST_API_KEY_FILE": str(secret_file),
     }
 
 
@@ -52,6 +56,10 @@ def test_reads_the_settings_and_their_defaults(environment: dict[str, str]) -> N
     )
     assert settings.notify_email is None
     assert settings.association_name == "Cocolores"
+    assert settings.recovery_url == "https://auth.example.com/recovery/"
+    assert settings.grist_url == "http://grist-gate:8080"
+    assert settings.grist_document == "stammdaten"
+    assert settings.grist_api_key == "not-to-be-shown"
     assert settings.secure_cookies
     assert "not-to-be-shown" not in repr(settings)
 
@@ -83,6 +91,11 @@ def test_cookies_work_without_https_on_localhost_only(
         ("SMTP_USER", ""),
         ("SMTP_PASSWORD_FILE", "/does/not/exist"),
         ("MAIL_FROM", ""),
+        ("AUTHENTIK_RECOVERY_URL", ""),
+        ("AUTHENTIK_RECOVERY_URL", "http://auth.example.com/recovery/"),
+        ("GRIST_URL", ""),
+        ("GRIST_URL", "grist:8080"),
+        ("GRIST_API_KEY_FILE", "/does/not/exist"),
         ("INVITE_DEFAULT_DAYS", "0"),
         ("INVITE_DEFAULT_DAYS", "61"),
         ("INVITE_DEFAULT_DAYS", "two"),
@@ -122,3 +135,7 @@ def test_the_service_does_not_start_without_a_required_setting(
 
     assert main() == 2
     assert "PUBLIC_URL is not set" in capsys.readouterr().err
+
+
+def test_master_data_is_the_grist_document(environment: dict[str, str]) -> None:
+    assert isinstance(master_data(load_settings(environment)), GristMasterData)

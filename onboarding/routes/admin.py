@@ -9,6 +9,7 @@ from fastapi.responses import RedirectResponse
 from markupsafe import Markup
 from sqlalchemy.orm import Session, sessionmaker
 
+from onboarding.applications import pending_applications
 from onboarding.clock import Clock
 from onboarding.i18n import message_id
 from onboarding.identity import (
@@ -38,6 +39,7 @@ OVERVIEW_PATH: str = "/admin/"
 class OverviewPage(Page):
     template: ClassVar[str] = "admin/overview.html"
     staff_name: str
+    pending_applications: int
     open_invites: Sequence[Invite]
     closed_invites: Sequence[Invite]
 
@@ -106,6 +108,7 @@ def admin_router(
         with sessions() as session:
             page = OverviewPage(
                 staff_name=staff.name or staff.username,
+                pending_applications=len(pending_applications(session)),
                 open_invites=open_invites(session, now),
                 closed_invites=closed_invites(session, now),
             )

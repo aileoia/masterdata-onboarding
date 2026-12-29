@@ -10,9 +10,6 @@ The rules it follows are the OpenSpec capability `member-onboarding` in the
 association's admin repository. This repository holds no secret and no real
 data, in no commit.
 
-So far staff can create, list and revoke invites, and a family can send one
-application per invite. The review of applications follows.
-
 ## Configuration
 
 Settings come from the environment. A setting ending in `_FILE` names a file
@@ -36,6 +33,10 @@ that holds the value.
 | `SMTP_PASSWORD_FILE` | default `/run/secrets/smtp_password`; not read with `plain` |
 | `MAIL_FROM` | required; the sender of every mail |
 | `NOTIFY_EMAIL` | who is told about a new application; nobody when it is empty |
+| `AUTHENTIK_RECOVERY_URL` | required; where a new member sets the first password, for example `https://auth.example.com/if/flow/default-recovery-flow/` |
+| `GRIST_URL` | required; the Grist server that holds master data |
+| `GRIST_DOCUMENT` | the document's address in Grist; default `stammdaten` |
+| `GRIST_API_KEY_FILE` | default `/run/secrets/grist_api_key`; a key that may read and create, never change or remove |
 | `DATABASE_PATH` | the SQLite database; default `/data/onboarding.sqlite3` |
 | `LOG_LEVEL` | default `INFO` |
 
@@ -45,8 +46,9 @@ The image's entry point is `masterdata-onboarding`; its default command is
 `serve`.
 
 ```sh
-masterdata-onboarding serve    # upgrade the database, then serve port 8000
-masterdata-onboarding health   # whether the running service answers
+masterdata-onboarding serve          # upgrade the database, then serve port 8000
+masterdata-onboarding health         # whether the running service answers
+masterdata-onboarding housekeeping   # delete old invites now; serve does it hourly
 ```
 
 ## Development
@@ -56,12 +58,15 @@ uv sync
 uv run pybabel compile --directory onboarding/locale --domain messages
 openssl rand -hex 32 > /tmp/onboarding-session-secret
 openssl rand -hex 32 > /tmp/onboarding-oidc-client-secret
+openssl rand -hex 32 > /tmp/onboarding-grist-api-key
 PUBLIC_URL=http://localhost:8000 \
   OIDC_ISSUER_URL=https://auth.example.com/application/o/masterdata-onboarding/ \
   OIDC_CLIENT_SECRET_FILE=/tmp/onboarding-oidc-client-secret \
   PRIVACY_POLICY_URL=http://localhost:8000/static/privacy-demo.html \
   SMTP_HOST=localhost SMTP_PORT=1025 SMTP_SECURITY=plain \
   MAIL_FROM=onboarding@example.com \
+  AUTHENTIK_RECOVERY_URL=https://auth.example.com/if/flow/default-recovery-flow/ \
+  GRIST_URL=http://localhost:8484 GRIST_API_KEY_FILE=/tmp/onboarding-grist-api-key \
   DATABASE_PATH=/tmp/onboarding.sqlite3 \
   SESSION_SECRET_FILE=/tmp/onboarding-session-secret \
   uv run ./masterdata-onboarding serve

@@ -1,5 +1,6 @@
 """The SQLite database: engine, sessions, timestamps and migrations."""
 
+import logging
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -11,6 +12,8 @@ from sqlalchemy.types import TypeDecorator
 
 from alembic import command
 from alembic.config import Config
+
+logger: logging.Logger = logging.getLogger(__name__)
 
 REPOSITORY: Path = Path(__file__).resolve().parent.parent
 PRAGMAS: tuple[str, ...] = (
@@ -65,6 +68,16 @@ def open_engine(url: str) -> Engine:
     engine = create_engine(url, hide_parameters=True)
     event.listen(engine, "connect", set_pragmas)
     return engine
+
+
+def empty_write_ahead_log(engine: Engine) -> None:
+    """Move every change into the database file, so that no deleted value stays."""
+    with engine.connect() as connection:
+        outside = connection.execution_options(isolation_level="AUTOCOMMIT")
+        busy = outside.exec_driver_sql("PRAGMA wal_checkpoint(TRUNCATE)").scalar_one()
+    if busy:
+        # Somebody was reading; the next decision or housekeeping does it.
+        logger.warning("event=write_ahead_log_busy")
 
 
 def session_factory(engine: Engine) -> sessionmaker[Session]:

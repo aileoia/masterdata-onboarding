@@ -2,15 +2,16 @@
 
 import logging
 import secrets
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
-from sqlalchemy import update
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from onboarding.forms import ApplicationForm
 from onboarding.i18n import Language
-from onboarding.invites import token_hash
+from onboarding.invites import LISTED_AFTER_THE_END, token_hash
 from onboarding.models import Application, ApplicationState, Invite, InviteState
 
 ID_BYTES: int = 6
@@ -22,6 +23,24 @@ logger: logging.Logger = logging.getLogger(__name__)
 class StoredApplication:
     id: str
     invite_label: str
+
+
+def pending_applications(session: Session) -> Sequence[Application]:
+    waiting = (ApplicationState.SUBMITTED, ApplicationState.APPROVAL_FAILED)
+    return session.scalars(
+        select(Application)
+        .where(Application.state.in_(waiting))
+        .order_by(Application.submitted_at)
+    ).all()
+
+
+def decided_applications(session: Session, now: datetime) -> Sequence[Application]:
+    """The applications decided in the last 30 days, the latest first."""
+    return session.scalars(
+        select(Application)
+        .where(Application.decided_at >= now - LISTED_AFTER_THE_END)
+        .order_by(Application.decided_at.desc())
+    ).all()
 
 
 def new_application_id(session: Session) -> str:

@@ -1,17 +1,27 @@
-"""masterdata-onboarding serve | health"""
+"""masterdata-onboarding serve | health | housekeeping"""
 
 import argparse
 import logging
 import os
 import sys
+from functools import partial
 from urllib.error import URLError
 from urllib.request import urlopen
 
 import uvicorn
 
+from masterdata.grist import GristMasterData
+from masterdata.grist_client import service_client
+from masterdata.interface import MasterData
 from onboarding.app import create_app
 from onboarding.clock import utc_now
-from onboarding.database import upgrade_database
+from onboarding.database import (
+    database_url,
+    open_engine,
+    session_factory,
+    upgrade_database,
+)
+from onboarding.housekeeping import housekeeping
 from onboarding.mail import SmtpMailer, SmtpSecurity
 from onboarding.oidc import AuthentikProvider
 from onboarding.settings import Settings, SettingsError, load_settings
@@ -32,6 +42,22 @@ def health() -> int:
     return 0 if healthy else 1
 
 
+def master_data(settings: Settings) -> MasterData:
+    """A fresh view of master data, for one page or one approval."""
+    return GristMasterData(
+        service_client(
+            settings.grist_url, settings.grist_api_key, settings.grist_document
+        )
+    )
+
+
+def housekeeping_once(settings: Settings) -> None:
+    upgrade_database(settings.database_path)
+    engine = open_engine(database_url(settings.database_path))
+    housekeeping(engine, session_factory(engine), utc_now)
+    engine.dispose()
+
+
 def serve(settings: Settings) -> None:
     upgrade_database(settings.database_path)
     if settings.smtp.security is SmtpSecurity.PLAIN:
@@ -45,7 +71,13 @@ def serve(settings: Settings) -> None:
     # One process only: SQLite and the housekeeping rely on it. No access log,
     # because the address of an invite contains its token.
     uvicorn.run(
-        create_app(settings, identity_provider, SmtpMailer(settings.smtp), utc_now),
+        create_app(
+            settings,
+            identity_provider,
+            SmtpMailer(settings.smtp),
+            partial(master_data, settings),
+            utc_now,
+        ),
         host="0.0.0.0",
         port=PORT,
         access_log=False,
@@ -62,6 +94,7 @@ def main() -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("serve", help="upgrade the database and run the service")
     commands.add_parser("health", help="print the running service's health")
+    commands.add_parser("housekeeping", help="delete what is past its time, once")
     arguments = parser.parse_args()
     command: str = arguments.command
     if command == "health":
@@ -74,7 +107,10 @@ def main() -> int:
     logging.basicConfig(
         level=settings.log_level, format="%(asctime)s %(levelname)s %(message)s"
     )
-    serve(settings)
+    if command == "housekeeping":
+        housekeeping_once(settings)
+    else:
+        serve(settings)
     return 0
 
 

@@ -326,3 +326,178 @@ msgstr "A new membership application is waiting for review."
 
 msgid "mail.notification.invite"
 msgstr "Invite:"
+
+msgid "error.409.heading"
+msgstr "This is no longer possible"
+
+msgid "error.409.text"
+msgstr "The application is decided already, or its approval has already begun."
+
+msgid "applications.heading"
+msgstr "Applications"
+
+msgid "applications.pending"
+msgstr "Waiting for a decision"
+
+msgid "applications.none_pending"
+msgstr "No application is waiting."
+
+msgid "applications.submitted_on"
+msgstr "Received on"
+
+msgid "applications.decided"
+msgstr "Decided (last 30 days)"
+
+msgid "applications.none_decided"
+msgstr "None in the last 30 days."
+
+msgid "overview.pending_applications"
+msgstr "Applications waiting for a decision:"
+
+msgid "state.submitted"
+msgstr "New"
+
+msgid "state.approval_failed"
+msgstr "Approval not finished"
+
+msgid "state.approved"
+msgstr "Approved"
+
+msgid "state.rejected"
+msgstr "Rejected"
+
+msgid "welcome_mail.sent"
+msgstr "Welcome mail sent"
+
+msgid "welcome_mail.failed"
+msgstr "The welcome mail could not be sent. Please tell this person yourself how to log in."
+
+msgid "welcome_mail.no_login"
+msgstr "Without an account"
+
+msgid "review.heading"
+msgstr "Application"
+
+msgid "review.household"
+msgstr "Household"
+
+msgid "review.household_name"
+msgstr "Name of the household"
+
+msgid "review.guardian"
+msgstr "Parent"
+
+msgid "review.phone"
+msgstr "Phone"
+
+msgid "review.gets_login"
+msgstr "Gets an account"
+
+msgid "review.username"
+msgstr "Username"
+
+msgid "review.username_hint"
+msgstr "Lower-case letters a to z and digits, with dots or hyphens in between."
+
+msgid "review.membership_since"
+msgstr "Member since"
+
+msgid "review.kita_group"
+msgstr "Kita group"
+
+msgid "review.kita_group_unknown"
+msgstr "Not known yet"
+
+msgid "review.school_entry_year"
+msgstr "Year of school entry"
+
+msgid "review.school_entry_year_hint"
+msgstr "Suggested from the date of birth."
+
+msgid "review.entry_date"
+msgstr "First day at the Kita"
+
+msgid "review.note"
+msgstr "Message from the family"
+
+msgid "review.approve"
+msgstr "Approve"
+
+msgid "review.approve_again"
+msgstr "Approve again"
+
+msgid "review.reject"
+msgstr "Reject and delete the data"
+
+msgid "review.reject_hint"
+msgstr "Rejecting deletes everything the family entered at once. The family gets no email."
+
+msgid "review.unfinished"
+msgstr "The approval did not finish:"
+
+msgid "review.unfinished_help"
+msgstr "Part of the family may be in Grist already. If a record there differs, correct it first, then try again. Nothing is created twice."
+
+msgid "review.master_data_missing"
+msgstr "Master data cannot be read at the moment. The application can only be approved once it is back."
+
+msgid "review.has_errors"
+msgstr "Please check the marked fields."
+
+msgid "review.problems"
+msgstr "The application cannot be approved like this:"
+
+msgid "review.warnings"
+msgstr "Please check; approval is still possible:"
+
+msgid "decided.data_deleted"
+msgstr "What the family entered has been deleted here."
+
+msgid "decided.welcome_mails"
+msgstr "Welcome mails"
+
+msgid "decided.no_mail_result"
+msgstr "The result is not known. Please ask the family."
+
+msgid "decided.records"
+msgstr "Records in master data"
+
+msgid "problem.incomplete_person"
+msgstr "A person in Grist is incomplete. Please complete the record there first:"
+
+msgid "problem.email_taken"
+msgstr "The email address already belongs to a person in master data:"
+
+msgid "problem.username_taken"
+msgstr "The username is taken:"
+
+msgid "problem.username_twice"
+msgstr "Both parents have the same username:"
+
+msgid "problem.username_reserved"
+msgstr "The username is reserved:"
+
+msgid "problem.kita_group_missing"
+msgstr "The chosen Kita group no longer exists:"
+
+msgid "warning.possible_duplicate"
+msgstr "May be in master data already (same name and date of birth):"
+
+msgid "error.username"
+msgstr "Only a to z, digits, and dots or hyphens in between, at most 50 characters."
+
+msgid "error.school_entry_year"
+msgstr "Please enter a year from 2000 to 2100."
+
+msgid "mail.welcome.text"
+msgstr ""
+"Welcome to {association}!\n"
+"\n"
+"Your family has been accepted. Your username is: {username}\n"
+"\n"
+"How to set your password:\n"
+"1. Open this page: {address}\n"
+"2. Enter your username or your email address.\n"
+"3. Open the link in the email you then receive and choose a password.\n"
+"\n"
+"Your account will be ready within 15 minutes.\n"

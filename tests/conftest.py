@@ -14,6 +14,15 @@ from fastapi.responses import RedirectResponse
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from masterdata.interface import MasterDataError
+from masterdata.memory import MemoryMasterData
+from masterdata.model import (
+    AssociationSettings,
+    LinkRecord,
+    Person,
+    Record,
+    RecordKind,
+)
 from onboarding.app import create_app
 from onboarding.database import database_url, open_engine, upgrade_database
 from onboarding.i18n import LOCALE_DIRECTORY, Language
@@ -43,6 +52,9 @@ def settings(tmp_path: Path) -> Settings:
         privacy_policy_url="https://example.com/privacy",
         smtp=SmtpSettings("mail.example.com", 1025, SmtpSecurity.PLAIN),
         mail_from="onboarding@example.com",
+        recovery_url="https://auth.example.com/if/flow/default-recovery-flow/",
+        grist_url="https://data.example.com",
+        grist_api_key="a third secret for tests only",
         notify_email="staff@example.com",
     )
 
@@ -100,6 +112,46 @@ def mailer() -> MemoryMailer:
     return MemoryMailer()
 
 
+class WatchedMasterData(MemoryMasterData):
+    """Refuses what the service must never do, and fails when told to."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.creates_before_failure: int | None = None
+        self.error: BaseException = MasterDataError("anna.beispiel@example.com")
+        self.unreadable = False
+        self.incomplete_persons: list[str] = []
+
+    def read[R: Record](self, kind: type[R]) -> list[R]:
+        if self.unreadable:
+            raise self.error
+        return super().read(kind)
+
+    def incomplete(self, kind: RecordKind) -> list[str]:
+        return self.incomplete_persons if kind is Person else []
+
+    def create(self, record: Record) -> None:
+        if self.creates_before_failure is not None:
+            if self.creates_before_failure == 0:
+                raise self.error
+            self.creates_before_failure -= 1
+        super().create(record)
+
+    def update(self, record: Record) -> None:
+        raise AssertionError("the service updated a record")
+
+    def remove(self, record: LinkRecord) -> None:
+        raise AssertionError("the service removed a record")
+
+    def update_settings(self, settings: AssociationSettings) -> None:
+        raise AssertionError("the service changed the settings")
+
+
+@pytest.fixture
+def master_data() -> WatchedMasterData:
+    return WatchedMasterData()
+
+
 @pytest.fixture
 def clock() -> StoppedClock:
     return StoppedClock()
@@ -115,10 +167,11 @@ def application(
     settings: Settings,
     identity_provider: FakeIdentityProvider,
     mailer: MemoryMailer,
+    master_data: WatchedMasterData,
     clock: StoppedClock,
 ) -> FastAPI:
     upgrade_database(settings.database_path)
-    return create_app(settings, identity_provider, mailer, clock)
+    return create_app(settings, identity_provider, mailer, lambda: master_data, clock)
 
 
 @pytest.fixture

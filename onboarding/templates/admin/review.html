@@ -1,0 +1,143 @@
+{% extends "admin/layout.html" %}
+{% from "forms.html" import csrf_field, field with context %}
+{% macro facts(entries) %}
+<dl class="facts">
+  {% for name, value in entries %}
+  <div><dt>{{ name }}</dt><dd>{{ value if value is not none and value != "" else "–" }}</dd></div>
+  {% endfor %}
+</dl>
+{% endmacro %}
+{% macro problem_list(problems) %}
+<ul>
+  {% for problem in problems %}
+  <li>{{ _(problem.text) }} {{ problem.subject }}</li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+{% block title %}{{ _("review.heading") }} {{ page.application.id }}{% endblock %}
+{# Links to the page itself, because this may be the answer to a POST. #}
+{% block language_switch %}
+<nav class="languages" aria-label="{{ _('base.language') }}">
+  <a href="/admin/applications/{{ page.application.id }}?lang=de" lang="de" hreflang="de"{% if language == "de" %} aria-current="true"{% endif %}>Deutsch</a>
+  <a href="/admin/applications/{{ page.application.id }}?lang=en" lang="en" hreflang="en"{% if language == "en" %} aria-current="true"{% endif %}>English</a>
+</nav>
+{% endblock %}
+{% block content %}
+{% set action = "/admin/applications/" ~ page.application.id %}
+<p><a href="/admin/applications">{{ _("applications.heading") }}</a></p>
+<h1>{{ _("review.heading") }}</h1>
+<p>{{ _("applications.submitted_on") }} {{ page.application.submitted_at | moment }}</p>
+{% if not page.is_editable %}
+<div class="notice" role="alert">
+  <p><strong>{{ _("review.unfinished") }}</strong> <code>{{ page.application.failure }}</code></p>
+  <p>{{ _("review.unfinished_help") }}</p>
+</div>
+{% endif %}
+{% if page.master_data_missing %}
+<p class="error" role="alert">{{ _("review.master_data_missing") }}</p>
+{% endif %}
+{% if page.errors %}
+<p class="error" role="alert">{{ _("review.has_errors") }}</p>
+{% endif %}
+{% if page.problems %}
+<div class="error" role="alert">
+  <p>{{ _("review.problems") }}</p>
+  {{ problem_list(page.problems) }}
+</div>
+{% endif %}
+{% if page.warnings %}
+<div class="notice">
+  <p>{{ _("review.warnings") }}</p>
+  {{ problem_list(page.warnings) }}
+</div>
+{% endif %}
+
+<form method="post" action="{{ action }}/approve" novalidate>
+  {{ csrf_field(csrf_token) }}
+  <fieldset>
+    <legend>{{ _("review.household") }}</legend>
+    {{ facts([
+      (_("form.street"), page.form.household.street),
+      (_("form.postal_code"), page.form.household.postal_code),
+      (_("form.city"), page.form.household.city),
+    ]) }}
+    {% if page.is_editable %}
+    {{ field(page, "household_name", _("review.household_name"), value=page.review.household_name, maxlength=200, autocomplete="off", required=True) }}
+    {% else %}
+    {{ facts([(_("review.household_name"), page.review.household_name)]) }}
+    {% endif %}
+  </fieldset>
+
+  {% for guardian in page.form.guardians %}
+  {% set path = "guardians." ~ loop.index0 %}
+  {% set review = page.review.guardians[loop.index0] %}
+  <fieldset>
+    <legend>{{ _("review.guardian") }} {{ loop.index }}: {{ guardian.first_name }} {{ guardian.last_name }}</legend>
+    {{ facts([
+      (_("form.birth_date"), guardian.birth_date | day),
+      (_("form.email"), guardian.email),
+      (_("review.phone"), guardian.phone),
+      (_("form.membership"), _(page.membership_names[guardian.membership])),
+      (_("form.iban"), guardian.iban),
+    ]) }}
+    {% if page.is_editable %}
+    <label class="choice">
+      <input type="checkbox" name="{{ path }}.gets_login" value="yes"{% if review.gets_login %} checked{% endif %}>
+      <span>{{ _("review.gets_login") }}</span>
+    </label>
+    {{ field(page, path ~ ".username", _("review.username"), value=review.username, hint=_("review.username_hint"), maxlength=50, autocomplete="off", autocapitalize="none", spellcheck="false") }}
+    {{ field(page, path ~ ".membership_since", _("review.membership_since"), type="date", value=review.membership_since, required=True) }}
+    {% else %}
+    {{ facts([
+      (_("review.username"), review.username if review.gets_login else _("welcome_mail.no_login")),
+      (_("review.membership_since"), review.membership_since),
+    ]) }}
+    {% endif %}
+  </fieldset>
+  {% endfor %}
+
+  {% for child in page.form.children %}
+  {% set path = "children." ~ loop.index0 %}
+  {% set review = page.review.children[loop.index0] %}
+  <fieldset>
+    <legend>{{ _("form.child") }} {{ loop.index }}: {{ child.first_name }} {{ child.last_name }}</legend>
+    {{ facts([(_("form.birth_date"), child.birth_date | day)]) }}
+    {% if page.is_editable %}
+    <div class="field">
+      <label for="{{ path }}.kita_group">{{ _("review.kita_group") }}</label>
+      <select id="{{ path }}.kita_group" name="{{ path }}.kita_group">
+        <option value="">{{ _("review.kita_group_unknown") }}</option>
+        {% for group in page.kita_groups %}
+        <option value="{{ group.slug }}"{% if group.slug == review.kita_group %} selected{% endif %}>{{ group.name }}</option>
+        {% endfor %}
+        {% if review.kita_group and review.kita_group not in page.kita_groups | map(attribute="slug") %}
+        <option value="{{ review.kita_group }}" selected>{{ review.kita_group }}</option>
+        {% endif %}
+      </select>
+    </div>
+    {{ field(page, path ~ ".school_entry_year", _("review.school_entry_year"), type="number", value=review.school_entry_year, hint=_("review.school_entry_year_hint"), min=2000, max=page.latest_school_entry_year) }}
+    {{ field(page, path ~ ".entry_date", _("review.entry_date"), type="date", value=review.entry_date) }}
+    {% else %}
+    {{ facts([
+      (_("review.kita_group"), review.kita_group or _("review.kita_group_unknown")),
+      (_("review.school_entry_year"), review.school_entry_year),
+      (_("review.entry_date"), review.entry_date),
+    ]) }}
+    {% endif %}
+  </fieldset>
+  {% endfor %}
+
+  {% if page.form.note %}
+  <h2>{{ _("review.note") }}</h2>
+  <p class="notice typed">{{ page.form.note }}</p>
+  {% endif %}
+  <button>{% if page.is_editable %}{{ _("review.approve") }}{% else %}{{ _("review.approve_again") }}{% endif %}</button>
+</form>
+{% if page.is_editable %}
+<form method="post" action="{{ action }}/reject">
+  {{ csrf_field(csrf_token) }}
+  <p class="hint">{{ _("review.reject_hint") }}</p>
+  <button class="quiet">{{ _("review.reject") }}</button>
+</form>
+{% endif %}
+{% endblock %}

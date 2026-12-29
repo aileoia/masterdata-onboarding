@@ -54,6 +54,12 @@ class ApplicationState(StrEnum):
     REJECTED = "rejected"
 
 
+class WelcomeMailOutcome(StrEnum):
+    SENT = "sent"
+    FAILED = "failed"
+    NO_LOGIN = "no_login"
+
+
 class Application(Base):
     __tablename__ = "applications"
 
@@ -69,3 +75,13 @@ class Application(Base):
     )
     # The checked form as JSON; gone once the application is decided.
     payload: Mapped[str | None]
+    # The staff's values as JSON, from the first record written to the decision.
+    review: Mapped[str | None]
+    # The record a failed approval stopped at, and the class of the error.
+    failure: Mapped[str | None]
+    decided_by: Mapped[str | None]
+    decided_at: Mapped[datetime | None]
+    # JSON: the created records by their keys.
+    created_keys: Mapped[str | None]
+    # JSON: the outcome of the welcome mail, by the number of the guardian.
+    welcome_mail: Mapped[str | None]

@@ -1,8 +1,9 @@
 """The web application, put together from its settings and dependencies."""
 
+import asyncio
 import logging
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Request, Response, status
@@ -12,6 +13,8 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
+from onboarding.approval import Approvals
+from onboarding.checks import MasterDataFactory
 from onboarding.clock import Clock
 from onboarding.csrf import SAFE_METHODS, require_csrf_token
 from onboarding.database import database_url, open_engine, session_factory
@@ -25,11 +28,13 @@ from onboarding.identity import (
     StaffGate,
 )
 from onboarding.failures import FailureMiddleware
+from onboarding.housekeeping import housekeeping_loop
 from onboarding.i18n import message_id
-from onboarding.mail import Mailer
+from onboarding.mail import Mailer, WelcomeMails
 from onboarding.pages import LoginNotice, Pages
 from onboarding.routes import health
 from onboarding.routes.admin import admin_router
+from onboarding.routes.applications import applications_router
 from onboarding.routes.parent import parent_router
 from onboarding.security_headers import (
     BodyLimitMiddleware,
@@ -95,13 +100,18 @@ def create_app(
     settings: Settings,
     identity_provider: IdentityProvider,
     mailer: Mailer,
+    master_data: MasterDataFactory,
     clock: Clock,
 ) -> FastAPI:
     engine = open_engine(database_url(settings.database_path))
 
     @asynccontextmanager
     async def lifespan(_application: FastAPI) -> AsyncIterator[None]:
+        running = asyncio.create_task(housekeeping_loop(engine, sessions, clock))
         yield
+        running.cancel()
+        with suppress(asyncio.CancelledError):
+            await running
         engine.dispose()
 
     sessions = session_factory(engine)
@@ -127,6 +137,22 @@ def create_app(
             gate,
             clock,
         )
+    )
+    approvals = Approvals(
+        engine,
+        sessions,
+        master_data,
+        mailer,
+        WelcomeMails(
+            settings.mail_from,
+            settings.notify_email,
+            settings.association_name,
+            settings.recovery_url,
+        ),
+        clock,
+    )
+    application.include_router(
+        applications_router(pages, sessions, master_data, approvals, gate, clock)
     )
     application.include_router(parent_router(settings, pages, sessions, mailer, clock))
     application.mount("/static", StaticFiles(directory=STATIC_DIRECTORY), "static")

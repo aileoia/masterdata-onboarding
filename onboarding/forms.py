@@ -20,6 +20,7 @@ from pydantic import (
     ValidationError,
 )
 from starlette.datastructures import FormData
+from starlette.requests import Request
 
 from masterdata.model import MembershipStatus
 from onboarding.i18n import message_id
@@ -122,6 +123,11 @@ class FormFields:
     def remove_child(self, position: int) -> None:
         if len(self.children) > 1 and position < len(self.children):
             del self.children[position]
+
+
+async def submitted_form(request: Request) -> FormData:
+    """A dependency, so that a route that waits for the disk need not be async."""
+    return await request.form()
 
 
 def submitted_text(form: FormData, path: str) -> str:
@@ -239,6 +245,10 @@ INVALID: dict[str, str] = {
     "postal_code": message_id("error.postal_code"),
     "birth_date": message_id("error.date"),
     "planned_entry_date": message_id("error.date"),
+    "entry_date": message_id("error.date"),
+    "membership_since": message_id("error.date"),
+    "username": message_id("error.username"),
+    "school_entry_year": message_id("error.school_entry_year"),
     "email": message_id("error.email"),
     "phone": message_id("error.phone"),
     "membership": message_id("error.membership"),

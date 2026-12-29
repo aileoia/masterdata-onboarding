@@ -4,6 +4,9 @@
 <h1>{{ _("staff.overview") }}</h1>
 <p>{{ _("overview.logged_in_as") }} {{ page.staff_name }}</p>
 
+<h2>{{ _("applications.heading") }}</h2>
+<p><a href="/admin/applications">{{ _("overview.pending_applications") }} {{ page.pending_applications }}</a></p>
+
 <h2>{{ _("overview.open_invites") }}</h2>
 <p><a class="button" href="/admin/invites/new">{{ _("invite.new") }}</a></p>
 {% if page.open_invites %}

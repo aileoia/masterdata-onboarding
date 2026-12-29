@@ -326,3 +326,178 @@ msgstr "Ein neuer Aufnahmeantrag wartet auf die Prüfung."
 
 msgid "mail.notification.invite"
 msgstr "Einladung:"
+
+msgid "error.409.heading"
+msgstr "Das geht nicht mehr"
+
+msgid "error.409.text"
+msgstr "Der Antrag ist schon entschieden, oder seine Freigabe hat schon begonnen."
+
+msgid "applications.heading"
+msgstr "Aufnahmeanträge"
+
+msgid "applications.pending"
+msgstr "Warten auf eine Entscheidung"
+
+msgid "applications.none_pending"
+msgstr "Kein Antrag wartet."
+
+msgid "applications.submitted_on"
+msgstr "Eingegangen am"
+
+msgid "applications.decided"
+msgstr "Entschieden (letzte 30 Tage)"
+
+msgid "applications.none_decided"
+msgstr "Keiner in den letzten 30 Tagen."
+
+msgid "overview.pending_applications"
+msgstr "Anträge, die auf eine Entscheidung warten:"
+
+msgid "state.submitted"
+msgstr "Neu"
+
+msgid "state.approval_failed"
+msgstr "Freigabe nicht abgeschlossen"
+
+msgid "state.approved"
+msgstr "Aufgenommen"
+
+msgid "state.rejected"
+msgstr "Abgelehnt"
+
+msgid "welcome_mail.sent"
+msgstr "Willkommensmail verschickt"
+
+msgid "welcome_mail.failed"
+msgstr "Die Willkommensmail konnte nicht verschickt werden. Bitte sagen Sie der Person selbst, wie sie sich anmeldet."
+
+msgid "welcome_mail.no_login"
+msgstr "Ohne Benutzerkonto"
+
+msgid "review.heading"
+msgstr "Antrag"
+
+msgid "review.household"
+msgstr "Haushalt"
+
+msgid "review.household_name"
+msgstr "Name des Haushalts"
+
+msgid "review.guardian"
+msgstr "Elternteil"
+
+msgid "review.phone"
+msgstr "Telefon"
+
+msgid "review.gets_login"
+msgstr "Bekommt ein Benutzerkonto"
+
+msgid "review.username"
+msgstr "Benutzername"
+
+msgid "review.username_hint"
+msgstr "Kleine Buchstaben a bis z und Ziffern, dazwischen Punkt oder Bindestrich."
+
+msgid "review.membership_since"
+msgstr "Mitglied seit"
+
+msgid "review.kita_group"
+msgstr "Kita-Gruppe"
+
+msgid "review.kita_group_unknown"
+msgstr "Noch nicht bekannt"
+
+msgid "review.school_entry_year"
+msgstr "Jahr der Einschulung"
+
+msgid "review.school_entry_year_hint"
+msgstr "Vorschlag nach dem Geburtsdatum."
+
+msgid "review.entry_date"
+msgstr "Start in der Kita"
+
+msgid "review.note"
+msgstr "Nachricht der Familie"
+
+msgid "review.approve"
+msgstr "Aufnehmen"
+
+msgid "review.approve_again"
+msgstr "Noch einmal versuchen"
+
+msgid "review.reject"
+msgstr "Ablehnen und Angaben löschen"
+
+msgid "review.reject_hint"
+msgstr "Beim Ablehnen werden alle Angaben der Familie sofort gelöscht. Es geht keine E-Mail an die Familie."
+
+msgid "review.unfinished"
+msgstr "Die Freigabe ist nicht fertig geworden:"
+
+msgid "review.unfinished_help"
+msgstr "Ein Teil der Familie steht vielleicht schon in Grist. Beheben Sie dort zuerst die Ursache, wenn ein Datensatz abweicht, und versuchen Sie es dann noch einmal. Es entsteht nichts doppelt."
+
+msgid "review.master_data_missing"
+msgstr "Die Stammdaten sind gerade nicht erreichbar. Der Antrag kann erst danach freigegeben werden."
+
+msgid "review.has_errors"
+msgstr "Bitte prüfen Sie die markierten Felder."
+
+msgid "review.problems"
+msgstr "So kann der Antrag nicht freigegeben werden:"
+
+msgid "review.warnings"
+msgstr "Bitte prüfen, die Freigabe ist trotzdem möglich:"
+
+msgid "decided.data_deleted"
+msgstr "Die Angaben der Familie sind hier gelöscht."
+
+msgid "decided.welcome_mails"
+msgstr "Willkommensmails"
+
+msgid "decided.no_mail_result"
+msgstr "Das Ergebnis ist nicht bekannt. Bitte fragen Sie bei der Familie nach."
+
+msgid "decided.records"
+msgstr "Datensätze in den Stammdaten"
+
+msgid "problem.incomplete_person"
+msgstr "In Grist fehlen Angaben zu einer Person. Bitte dort zuerst ergänzen:"
+
+msgid "problem.email_taken"
+msgstr "Die E-Mail-Adresse gehört schon einer Person in den Stammdaten:"
+
+msgid "problem.username_taken"
+msgstr "Der Benutzername ist vergeben:"
+
+msgid "problem.username_twice"
+msgstr "Beide Elternteile haben denselben Benutzernamen:"
+
+msgid "problem.username_reserved"
+msgstr "Der Benutzername ist reserviert:"
+
+msgid "problem.kita_group_missing"
+msgstr "Die gewählte Kita-Gruppe gibt es nicht mehr:"
+
+msgid "warning.possible_duplicate"
+msgstr "Steht vielleicht schon in den Stammdaten (gleicher Name, gleiches Geburtsdatum):"
+
+msgid "error.username"
+msgstr "Nur a bis z, Ziffern und dazwischen Punkt oder Bindestrich, höchstens 50 Zeichen."
+
+msgid "error.school_entry_year"
+msgstr "Bitte ein Jahr von 2000 bis 2100 eingeben."
+
+msgid "mail.welcome.text"
+msgstr ""
+"Willkommen bei {association}!\n"
+"\n"
+"Ihre Familie ist aufgenommen. Ihr Benutzername ist: {username}\n"
+"\n"
+"So setzen Sie Ihr Passwort:\n"
+"1. Öffnen Sie diese Seite: {address}\n"
+"2. Geben Sie Ihren Benutzernamen oder Ihre E-Mail-Adresse ein.\n"
+"3. Öffnen Sie den Link in der E-Mail, die Sie dann bekommen, und wählen Sie ein Passwort.\n"
+"\n"
+"Ihr Konto ist spätestens in 15 Minuten bereit.\n"

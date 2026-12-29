@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 from joserfc import jwt
 from joserfc.jwk import RSAKey
 
+from masterdata.memory import MemoryMasterData
 from onboarding.app import create_app
 from onboarding.database import upgrade_database
 from onboarding.oidc import AuthentikProvider
@@ -93,7 +94,9 @@ def oidc_client(
     )
     provider.client.client_kwargs["transport"] = httpx2.MockTransport(authentik)
     upgrade_database(settings.database_path)
-    application: FastAPI = create_app(settings, provider, MemoryMailer(), clock)
+    application: FastAPI = create_app(
+        settings, provider, MemoryMailer(), MemoryMasterData, clock
+    )
     with TestClient(
         application, base_url="https://join.example.com", follow_redirects=False
     ) as opened:

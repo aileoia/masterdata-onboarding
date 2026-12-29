@@ -1,0 +1,36 @@
+{% extends "admin/layout.html" %}
+{% block title %}{{ _("applications.heading") }}{% endblock %}
+{% block content %}
+<h1>{{ _("applications.heading") }}</h1>
+<h2>{{ _("applications.pending") }}</h2>
+{% if page.pending %}
+<ul class="records">
+  {% for entry in page.pending %}
+  <li>
+    <div>
+      <a href="/admin/applications/{{ entry.application.id }}"><strong>{{ entry.family }}</strong></a><br>
+      {{ _("applications.submitted_on") }} {{ entry.application.submitted_at | moment }}<br>
+      <span class="hint">{{ _(page.state_names[entry.application.state]) }}</span>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>{{ _("applications.none_pending") }}</p>
+{% endif %}
+<h2>{{ _("applications.decided") }}</h2>
+{% if page.decided %}
+<ul class="records">
+  {% for application in page.decided %}
+  <li>
+    <div>
+      <a href="/admin/applications/{{ application.id }}">{{ application.id }}</a><br>
+      {{ _(page.state_names[application.state]) }}: {{ application.decided_by }}, {{ application.decided_at | moment }}
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>{{ _("applications.none_decided") }}</p>
+{% endif %}
+{% endblock %}

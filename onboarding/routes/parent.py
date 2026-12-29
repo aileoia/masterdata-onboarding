@@ -11,7 +11,7 @@ from starlette.background import BackgroundTask
 from starlette.datastructures import FormData
 
 from onboarding.applications import StoredApplication, store_application
-from onboarding.clock import LOCAL_TIME, Clock
+from onboarding.clock import Clock, local_today
 from onboarding.forms import (
     MAXIMUM_ADDRESS_LENGTH,
     MAXIMUM_CHILDREN,
@@ -24,6 +24,7 @@ from onboarding.forms import (
     MembershipOption,
     check_form,
     read_fields,
+    submitted_form,
 )
 from onboarding.i18n import request_language
 from onboarding.invites import find_open_invite
@@ -58,10 +59,6 @@ class ThanksPage(Page):
     template: ClassVar[str] = "parent/thanks.html"
 
 
-async def submitted_form(request: Request) -> FormData:
-    return await request.form()
-
-
 def parent_router(
     settings: Settings,
     pages: Pages,
@@ -70,9 +67,6 @@ def parent_router(
     clock: Clock,
 ) -> APIRouter:
     router = APIRouter()
-
-    def today() -> date:
-        return clock().astimezone(LOCAL_TIME).date()
 
     def closed_link(request: Request) -> Response:
         # The same for unknown, used, expired and revoked links.
@@ -83,7 +77,7 @@ def parent_router(
             return find_open_invite(session, token, clock()) is not None
 
     def form_page(fields: FormFields, errors: FormErrors) -> FormPage:
-        return FormPage(fields, today(), settings.privacy_policy_url, errors)
+        return FormPage(fields, local_today(clock), settings.privacy_policy_url, errors)
 
     def notification(stored: StoredApplication) -> BackgroundTask | None:
         if settings.notify_email is None:
@@ -124,7 +118,7 @@ def parent_router(
             elif isinstance(action, str) and (found := REMOVE_CHILD.fullmatch(action)):
                 fields.remove_child(int(found[1]))
             return pages.render(request, form_page(fields, {}))
-        checked = check_form(fields, today())
+        checked = check_form(fields, local_today(clock))
         if not isinstance(checked, ApplicationForm):
             refused = form_page(fields, checked)
             return pages.render(request, refused, status.HTTP_400_BAD_REQUEST)

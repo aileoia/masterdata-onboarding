@@ -1,7 +1,7 @@
 """Rendering a page: a typed page object, its template, the visitor's language."""
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from functools import partial
 from http import HTTPStatus
 from typing import ClassVar
@@ -57,16 +57,22 @@ ERROR_PAGES: dict[HTTPStatus, ErrorPage] = {
     HTTPStatus.NOT_FOUND: ErrorPage(
         message_id("error.404.heading"), message_id("error.404.text")
     ),
+    HTTPStatus.CONFLICT: ErrorPage(
+        message_id("error.409.heading"), message_id("error.409.text")
+    ),
     HTTPStatus.INTERNAL_SERVER_ERROR: ErrorPage(
         message_id("error.500.heading"), message_id("error.500.text")
     ),
 }
 
 
+def local_day(day: date, language: Language) -> str:
+    return format_date(day, format="medium", locale=language.value)
+
+
 def local_moment(moment: datetime, language: Language) -> str:
     local = moment.astimezone(LOCAL_TIME)
-    day = format_date(local, format="medium", locale=language.value)
-    return f"{day}, {local:%H:%M}"
+    return f"{local_day(local, language)}, {local:%H:%M}"
 
 
 def page_environment(language: Language, association_name: str) -> Environment:
@@ -79,6 +85,7 @@ def page_environment(language: Language, association_name: str) -> Environment:
         lstrip_blocks=True,
     )
     environment.filters["moment"] = partial(local_moment, language=language)
+    environment.filters["day"] = partial(local_day, language=language)
     environment.filters["moment_in"] = local_moment
     environment.globals["association_name"] = association_name
     environment.globals["languages"] = list(Language)

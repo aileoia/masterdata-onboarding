@@ -25,6 +25,11 @@ class Settings:
     privacy_policy_url: str
     smtp: SmtpSettings
     mail_from: str
+    recovery_url: str
+    """Where a guardian sets the first password, at Authentik."""
+    grist_url: str
+    grist_api_key: str = field(repr=False)
+    grist_document: str = "stammdaten"
     notify_email: str | None = None
     """Who is told about a new application; nobody when it is empty."""
     association_name: str = "Cocolores"
@@ -110,6 +115,21 @@ def privacy_policy_url(environment: Mapping[str, str]) -> str:
     return value
 
 
+def recovery_url(environment: Mapping[str, str]) -> str:
+    value = required(environment, "AUTHENTIK_RECOVERY_URL")
+    if not value.startswith("https://"):
+        raise SettingsError("AUTHENTIK_RECOVERY_URL must start with https://")
+    return value
+
+
+def grist_url(environment: Mapping[str, str]) -> str:
+    value = required(environment, "GRIST_URL").rstrip("/")
+    # http inside the server's own network, where the gate is.
+    if not value.startswith(("http://", "https://")):
+        raise SettingsError("GRIST_URL must start with http:// or https://")
+    return value
+
+
 def smtp_settings(environment: Mapping[str, str]) -> SmtpSettings:
     host = required(environment, "SMTP_HOST")
     port = optional(environment, "SMTP_PORT", "465")
@@ -148,6 +168,12 @@ def load_settings(environment: Mapping[str, str]) -> Settings:
         privacy_policy_url=privacy_policy_url(environment),
         smtp=smtp_settings(environment),
         mail_from=required(environment, "MAIL_FROM"),
+        recovery_url=recovery_url(environment),
+        grist_url=grist_url(environment),
+        grist_api_key=secret(
+            environment, "GRIST_API_KEY_FILE", "/run/secrets/grist_api_key"
+        ),
+        grist_document=optional(environment, "GRIST_DOCUMENT", "stammdaten"),
         notify_email=optional(environment, "NOTIFY_EMAIL", "") or None,
         association_name=optional(environment, "ASSOCIATION_NAME", "Cocolores"),
         allowed_groups=allowed_groups(environment),

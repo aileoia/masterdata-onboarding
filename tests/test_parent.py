@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from masterdata.memory import MemoryMasterData
 from onboarding.app import create_app
 from onboarding.applications import store_application
 from onboarding.database import database_url, open_engine
@@ -354,7 +355,11 @@ def test_without_an_address_nobody_is_notified(
     database: Session,
 ) -> None:
     quiet = create_app(
-        replace(settings, notify_email=None), identity_provider, mailer, clock
+        replace(settings, notify_email=None),
+        identity_provider,
+        mailer,
+        MemoryMasterData,
+        clock,
     )
     path = f"/i/{token}"
     with TestClient(quiet, base_url="https://join.example.com") as client:

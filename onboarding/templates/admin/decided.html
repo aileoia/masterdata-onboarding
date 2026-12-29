@@ -1,0 +1,26 @@
+{% extends "admin/layout.html" %}
+{% block title %}{{ _("review.heading") }} {{ page.application.id }}{% endblock %}
+{% block content %}
+<p><a href="/admin/applications">{{ _("applications.heading") }}</a></p>
+<h1>{{ _("review.heading") }} {{ page.application.id }}</h1>
+<p><strong>{{ _(page.state_names[page.application.state]) }}</strong>: {{ page.application.decided_by }}, {{ page.application.decided_at | moment }}</p>
+<p>{{ _("decided.data_deleted") }}</p>
+{% if page.application.state == "approved" %}
+<h2>{{ _("decided.welcome_mails") }}</h2>
+{% if page.welcome_mails %}
+<ul>
+  {% for number, outcome in page.welcome_mails.items() %}
+  <li{% if outcome == "failed" %} class="error"{% endif %}>{{ _("review.guardian") }} {{ number }}: {{ _(page.outcome_names[outcome]) }}</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>{{ _("decided.no_mail_result") }}</p>
+{% endif %}
+<h2>{{ _("decided.records") }}</h2>
+<ul>
+  {% for record in page.records %}
+  <li><code>{{ record }}</code></li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}
