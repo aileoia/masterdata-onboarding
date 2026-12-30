@@ -207,6 +207,20 @@ def test_the_page_shows_the_form_and_the_suggestions(
     }
 
 
+def test_a_suggestion_that_breaks_a_rule_is_marked(
+    staff_client: TestClient, store: Submit
+) -> None:
+    long_names = {
+        "guardians.0.last_name": "a" * 100,
+        "guardians.1.last_name": "b" * 100,
+    }
+    family = store(SECOND_GUARDIAN | long_names)
+
+    page = staff_client.get(f"{LIST_PATH}/{family}").text
+
+    assert 'id="household_name-error"' in page
+
+
 def test_what_the_family_typed_is_escaped(
     staff_client: TestClient, store: Submit
 ) -> None:

@@ -153,17 +153,21 @@ def applications_router(
         else:
             fields = suggested_review(form, taken, local_today(clock))
         problems: Sequence[Problem] = ()
+        errors: FormErrors = {} if refusal is None else refusal.errors
         if refusal is not None and refusal.problems:
             problems = refusal.problems
         elif known is not None:
             checked = check_review(fields, form)
             if isinstance(checked, ReviewForm):
                 problems = blocking_problems(form, checked, known)
+            elif refusal is None:
+                # A suggestion can break a rule, such as a very long name.
+                errors = checked
         return ReviewPage(
             application=application,
             form=form,
             review=fields,
-            errors={} if refusal is None else refusal.errors,
+            errors=errors,
             problems=problems,
             warnings=[] if known is None else possible_duplicates(form, known),
             kita_groups=[] if known is None else known.kita_groups,

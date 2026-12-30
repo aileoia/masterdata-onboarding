@@ -10,7 +10,16 @@ from onboarding.forms import ApplicationForm, GuardianForm
 MAXIMUM_USERNAME_LENGTH: int = 50
 FALLBACK_USERNAME: str = "eltern"
 GERMAN_LETTERS: dict[int, str] = str.maketrans(
-    {"ä": "ae", "ö": "oe", "ü": "ue", "Ä": "ae", "Ö": "oe", "Ü": "ue", "ß": "ss"}
+    {
+        "ä": "ae",
+        "ö": "oe",
+        "ü": "ue",
+        "Ä": "ae",
+        "Ö": "oe",
+        "Ü": "ue",
+        "ß": "ss",
+        "ẞ": "ss",
+    }
 )
 SCHOOL_AGE: int = 6
 LAST_MONTH_FOR_THIS_YEAR: int = 6

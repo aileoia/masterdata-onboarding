@@ -25,6 +25,7 @@ def family(changes: dict[str, str]) -> ApplicationForm:
     [
         ("Anna", "Beispiel", "anna.beispiel"),
         ("Jörg", "Weiß", "joerg.weiss"),
+        ("JÖRG", "GROẞMANN", "joerg.grossmann"),
         ("Jo\u0308rg", "Müller", "joerg.mueller"),
         ("Zoë", "Núñez", "zoe.nunez"),
         ("Anna Lena", "Meyer-Schmidt", "anna-lena.meyer-schmidt"),
