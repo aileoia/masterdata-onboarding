@@ -1,4 +1,4 @@
-"""masterdata-onboarding serve | health | housekeeping"""
+"""masterdata-onboarding serve | health | housekeeping | snapshot"""
 
 import argparse
 import logging
@@ -20,11 +20,17 @@ from onboarding.database import (
     open_engine,
     session_factory,
     upgrade_database,
+    write_snapshot,
 )
 from onboarding.housekeeping import housekeeping
 from onboarding.mail import SmtpMailer, SmtpSecurity
 from onboarding.oidc import AuthentikProvider
-from onboarding.settings import Settings, SettingsError, load_settings
+from onboarding.settings import (
+    Settings,
+    SettingsError,
+    database_path,
+    load_settings,
+)
 
 PORT: int = 8000
 
@@ -95,10 +101,14 @@ def main() -> int:
     commands.add_parser("serve", help="upgrade the database and run the service")
     commands.add_parser("health", help="print the running service's health")
     commands.add_parser("housekeeping", help="delete what is past its time, once")
+    commands.add_parser("snapshot", help="copy the database for a backup")
     arguments = parser.parse_args()
     command: str = arguments.command
     if command == "health":
         return health()
+    if command == "snapshot":
+        print(write_snapshot(database_path(os.environ)))
+        return 0
     try:
         settings = load_settings(os.environ)
     except SettingsError as error:

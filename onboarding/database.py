@@ -1,8 +1,11 @@
 """The SQLite database: engine, sessions, timestamps and migrations."""
 
 import logging
+import sqlite3
+from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
+from urllib.parse import quote
 
 from sqlalchemy import DateTime, Dialect, Engine, create_engine, event
 from sqlalchemy.engine.interfaces import DBAPIConnection
@@ -68,6 +71,24 @@ def open_engine(url: str) -> Engine:
     engine = create_engine(url, hide_parameters=True)
     event.listen(engine, "connect", set_pragmas)
     return engine
+
+
+def write_snapshot(database_path: Path) -> Path:
+    """A consistent copy next to the database, for a backup while it is in use."""
+    snapshot = database_path.with_name("snapshot.sqlite3")
+    unfinished = database_path.with_name("snapshot.unfinished")
+    unfinished.unlink(missing_ok=True)
+    # mode=ro: a wrong path fails instead of making an empty database.
+    source_address = f"file:{quote(str(database_path))}?mode=ro"
+    with (
+        closing(sqlite3.connect(source_address, uri=True)) as source,
+        closing(sqlite3.connect(unfinished)) as target,
+    ):
+        source.backup(target)
+        # One file only, without a write-ahead log beside it.
+        target.execute("PRAGMA journal_mode=DELETE")
+    unfinished.replace(snapshot)
+    return snapshot
 
 
 def empty_write_ahead_log(engine: Engine) -> None:

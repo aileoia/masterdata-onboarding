@@ -49,6 +49,7 @@ The image's entry point is `masterdata-onboarding`; its default command is
 masterdata-onboarding serve          # upgrade the database, then serve port 8000
 masterdata-onboarding health         # whether the running service answers
 masterdata-onboarding housekeeping   # delete old invites now; serve does it hourly
+masterdata-onboarding snapshot       # copy the database in use to snapshot.sqlite3 beside it
 ```
 
 ## Development

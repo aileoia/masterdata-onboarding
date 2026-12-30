@@ -1,5 +1,6 @@
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
+from sqlite3 import OperationalError
 
 import pytest
 from alembic.autogenerate import compare_metadata
@@ -8,11 +9,13 @@ from sqlalchemy import inspect, text
 from sqlalchemy.dialects.sqlite import dialect
 from sqlalchemy.exc import IntegrityError
 
+from onboarding.__main__ import main
 from onboarding.database import (
     UtcDateTime,
     database_url,
     open_engine,
     upgrade_database,
+    write_snapshot,
 )
 from onboarding.models import Invite
 
@@ -78,3 +81,39 @@ def test_the_database_refuses_an_unknown_state(tmp_path: Path) -> None:
             {"hash": "0" * 64},
         )
     engine.dispose()
+
+
+def test_a_snapshot_is_one_complete_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "50% onboarding.sqlite3"
+    upgrade_database(path)
+    engine = open_engine(database_url(path))
+    monkeypatch.setenv("DATABASE_PATH", str(path))
+    monkeypatch.setattr("sys.argv", ["masterdata-onboarding", "snapshot"])
+
+    for label in ("first", "second"):
+        with engine.begin() as connection:
+            connection.execute(text("CREATE TABLE IF NOT EXISTS notes (note TEXT)"))
+            connection.execute(
+                text("INSERT INTO notes VALUES (:label)"), {"label": label}
+            )
+        assert main() == 0
+    engine.dispose()
+
+    snapshot = tmp_path / "snapshot.sqlite3"
+    assert [found.name for found in tmp_path.glob("snapshot*")] == [snapshot.name]
+    copy = open_engine(database_url(snapshot))
+    with copy.connect() as connection:
+        assert connection.execute(text("SELECT note FROM notes")).scalars().all() == [
+            "first",
+            "second",
+        ]
+    copy.dispose()
+
+
+def test_a_snapshot_needs_a_database(tmp_path: Path) -> None:
+    with pytest.raises(OperationalError):
+        write_snapshot(tmp_path / "missing.sqlite3")
+
+    assert not (tmp_path / "missing.sqlite3").exists()
