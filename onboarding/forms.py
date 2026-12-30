@@ -18,6 +18,7 @@ from pydantic import (
     EmailStr,
     Field,
     ValidationError,
+    validate_email,
 )
 from starlette.datastructures import FormData
 from starlette.requests import Request
@@ -159,7 +160,8 @@ def read_fields(form: FormData) -> FormFields:
             fill(ChildFields, form, f"children.{position}") for position in range(rows)
         ],
         privacy_consent=submitted_text(form, "privacy_consent") == "yes",
-        note=submitted_text(form, "note"),
+        # A browser sends each line break as two characters but counts one.
+        note=submitted_text(form, "note").replace("\r\n", "\n"),
     )
 
 
@@ -183,6 +185,21 @@ def offered_membership(status: MembershipStatus) -> MembershipStatus:
 
 def optional_iban(value: str | None) -> str | None:
     return None if value is None else normalised_iban(value)
+
+
+def bare_address(value: str) -> str:
+    """Pydantic would also take "Paul <paul@example.com>" and drop the name."""
+    if "<" in value:
+        raise ValueError("more than an address")
+    return value
+
+
+def comparable_email(value: str) -> str:
+    """The same for every spelling of an address that is stored alike."""
+    try:
+        return validate_email(value)[1].casefold()
+    except ValueError:
+        return value.casefold()
 
 
 # One line of text: no control characters.
@@ -213,7 +230,7 @@ class GuardianForm(FormModel):
     first_name: Name
     last_name: Name
     birth_date: Day
-    email: EmailStr
+    email: Annotated[EmailStr, BeforeValidator(bare_address)]
     phone: Annotated[Phone | None, BeforeValidator(none_if_empty)]
     membership: Annotated[MembershipStatus, AfterValidator(offered_membership)]
     iban: Annotated[
@@ -321,7 +338,7 @@ def guardian_errors(guardians: Sequence[GuardianFields]) -> FormErrors:
         if paying[position] and not guardian.iban:
             errors[f"guardians.{position}.iban"] = message_id("error.iban_required")
     if len(guardians) == 2:
-        first, second = (guardian.email.casefold() for guardian in guardians)
+        first, second = (comparable_email(guardian.email) for guardian in guardians)
         if second and first == second:
             errors["guardians.1.email"] = message_id("error.email_duplicate")
     return errors

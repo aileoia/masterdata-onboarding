@@ -151,7 +151,7 @@ msgid "closed_link.heading"
 msgstr "Dieser Link gilt nicht mehr"
 
 msgid "closed_link.text"
-msgstr "Bitte fragen Sie den Vorstand nach einem neuen Link."
+msgstr "Wenn Sie Ihren Antrag schon abgeschickt haben, ist er angekommen. Sonst fragen Sie bitte den Vorstand nach einem neuen Link."
 
 msgid "thanks.heading"
 msgstr "Vielen Dank!"

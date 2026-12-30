@@ -156,10 +156,34 @@ def test_an_iban_that_is_not_needed_must_be_valid_all_the_same() -> None:
     assert refused(changes) == {"guardians.1.iban": "error.iban"}
 
 
-def test_both_guardians_with_the_same_address() -> None:
-    changes = SECOND_GUARDIAN | {"guardians.1.email": "Anna.Beispiel@EXAMPLE.com"}
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        ("anna.beispiel@example.com", "Anna.Beispiel@EXAMPLE.com"),
+        ("anna@bücher.example", "anna@xn--bcher-kva.example"),
+    ],
+)
+def test_both_guardians_with_the_same_email(first: str, second: str) -> None:
+    changes = SECOND_GUARDIAN | {
+        "guardians.0.email": first,
+        "guardians.1.email": second,
+    }
 
     assert refused(changes) == {"guardians.1.email": "error.email_duplicate"}
+
+
+def test_an_address_with_a_name_is_refused() -> None:
+    changes = SECOND_GUARDIAN | {
+        "guardians.1.email": "Paul <anna.beispiel@example.com>"
+    }
+
+    assert refused(changes) == {"guardians.1.email": "error.email"}
+
+
+def test_a_line_break_in_the_note_counts_once() -> None:
+    note = "\r\n".join(["a" * 99] * 10)
+
+    assert accepted({"note": note}).note == note.replace("\r\n", "\n")
 
 
 @pytest.mark.parametrize("path", [path for path in SECOND_GUARDIAN])

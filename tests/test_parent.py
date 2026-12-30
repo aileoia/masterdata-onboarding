@@ -203,9 +203,9 @@ def test_changing_the_language_keeps_every_value(
 def test_the_enter_key_submits(client: TestClient, token: str) -> None:
     page = client.get(f"/i/{token}").text
 
-    inside = page.partition('<form id="application"')[2]
-    first_button = re.search(r"<button[^>]*>", inside)
+    first_button = re.search(r"<button[^>]*>", page)
     assert first_button is not None
+    assert 'form="application"' in first_button[0]
     assert 'value="submit"' in first_button[0]
 
 

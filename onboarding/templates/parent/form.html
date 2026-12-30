@@ -3,6 +3,9 @@
 {% block title %}{{ _("form.heading") }}{% endblock %}
 {# Buttons of the form instead of links, so that nothing typed is lost. #}
 {% block language_switch %}
+{# The enter key presses the first button of the form on the whole page, and
+   the language buttons are up here. #}
+<button class="visually-hidden" form="application" name="action" value="submit" tabindex="-1" aria-hidden="true">{{ _("form.submit") }}</button>
 <div class="languages" role="group" aria-label="{{ _('base.language') }}">
   <button class="link" form="application" name="action" value="show" formaction="?lang=de" lang="de"{% if language == "de" %} aria-current="true"{% endif %}>Deutsch</button>
   <button class="link" form="application" name="action" value="show" formaction="?lang=en" lang="en"{% if language == "en" %} aria-current="true"{% endif %}>English</button>
@@ -16,8 +19,6 @@
 <p class="error" role="alert">{{ _("form.has_errors") }}</p>
 {% endif %}
 <form id="application" method="post" novalidate>
-  {# The first button of a form is the one the enter key presses. #}
-  <button class="visually-hidden" name="action" value="submit" tabindex="-1" aria-hidden="true">{{ _("form.submit") }}</button>
   {{ csrf_field(csrf_token) }}
   <input type="hidden" name="child_count" value="{{ page.fields.children | length }}">
 
