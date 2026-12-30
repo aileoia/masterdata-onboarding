@@ -29,11 +29,14 @@ class CannedAuthentik:
         self.nonce = ""
         self.username: str | None = "vera.vorstand"
         self.reachable = True
+        self.answers_json = True
         self.token_request: dict[str, list[str]] = {}
 
     def __call__(self, request: httpx2.Request) -> httpx2.Response:
         if not self.reachable:
             raise httpx2.ConnectError("no answer", request=request)
+        if not self.answers_json:
+            return httpx2.Response(200, text="<h1>Starting</h1>")
         address = str(request.url)
         if address == f"{ISSUER}.well-known/openid-configuration":
             return httpx2.Response(
@@ -170,5 +173,24 @@ def test_an_unreachable_authentik_is_a_failed_login(
     oidc_client: TestClient, authentik: CannedAuthentik
 ) -> None:
     authentik.reachable = False
+
+    assert oidc_client.get("/admin/login").status_code == 401
+
+
+def test_an_answer_that_is_no_json_is_a_failed_login(
+    oidc_client: TestClient, authentik: CannedAuthentik
+) -> None:
+    sent = start(oidc_client, authentik)
+    authentik.answers_json = False
+
+    answer = oidc_client.get(f"/admin/callback?code=one&state={sent['state']}")
+
+    assert answer.status_code == 401
+
+
+def test_authentik_starting_up_is_a_failed_login(
+    oidc_client: TestClient, authentik: CannedAuthentik
+) -> None:
+    authentik.answers_json = False
 
     assert oidc_client.get("/admin/login").status_code == 401

@@ -56,7 +56,7 @@ def test_an_invite_is_shown_once_with_its_qr_code(
     assert LINK.search(staff_client.get("/admin/invites/new").text) is None
 
 
-def test_the_token_is_nowhere_in_the_database_file(
+def test_the_token_is_not_in_the_stored_invite(
     staff_client: TestClient, database: Session
 ) -> None:
     token = link_token(create(staff_client))
@@ -95,7 +95,7 @@ def test_the_page_prints_only_what_the_family_needs(staff_client: TestClient) ->
     assert "Beispiel" not in handout
 
 
-@pytest.mark.parametrize("days", ["0", "61", "-1", "", "zwei", "1.5"])
+@pytest.mark.parametrize("days", ["0", "61", "-1", "", "zwei", "1.5", "9" * 5000])
 def test_a_period_outside_the_limits_is_refused(
     staff_client: TestClient, database: Session, days: str
 ) -> None:

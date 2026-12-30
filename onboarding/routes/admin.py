@@ -1,6 +1,7 @@
 """The staff pages: login, the overview and the invites."""
 
-from collections.abc import Mapping, Sequence
+import re
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Annotated, ClassVar
 
@@ -11,6 +12,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from onboarding.applications import pending_applications
 from onboarding.clock import Clock
+from onboarding.forms import FormErrors
 from onboarding.i18n import message_id
 from onboarding.identity import (
     CALLBACK_PATH,
@@ -50,7 +52,7 @@ class NewInvitePage(Page):
     days: str
     label: str = ""
     # The text id of the error of a field, by its name.
-    errors: Mapping[str, str] = field(default_factory=dict)
+    errors: FormErrors = field(default_factory=dict)
     minimum_days: ClassVar[int] = MINIMUM_DAYS
     maximum_days: ClassVar[int] = MAXIMUM_DAYS
     maximum_label_length: ClassVar[int] = MAXIMUM_LABEL_LENGTH
@@ -64,11 +66,14 @@ class CreatedInvitePage(Page):
     qr_code: Markup
 
 
-def invite_errors(label: str, days: str) -> dict[str, str]:
-    errors: dict[str, str] = {}
+def invite_errors(label: str, days: str) -> FormErrors:
+    errors: FormErrors = {}
     if len(label) > MAXIMUM_LABEL_LENGTH:
         errors["label"] = message_id("error.label_too_long")
-    if not days.isdecimal() or not MINIMUM_DAYS <= int(days) <= MAXIMUM_DAYS:
+    if (
+        not re.fullmatch("[0-9]{1,3}", days)
+        or not MINIMUM_DAYS <= int(days) <= MAXIMUM_DAYS
+    ):
         errors["days"] = message_id("error.days_outside_limits")
     return errors
 
